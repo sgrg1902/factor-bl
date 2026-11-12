@@ -450,6 +450,34 @@ place to look, and it is where we would point the next study.
 
 ---
 
+## 9. Work plan and contributions
+
+*[Shivanshu — check this against what you and Haastrup actually split; I have
+only written down what the earlier submissions record. The collaboration marks
+are 24 points and this is the only place in the report that evidences them.]*
+
+The project ran over seven modules from September to November 2026. Topic
+selection and the problem statement were written jointly (M1, M2). The
+literature review was Shivanshu Garg's; the competitor analysis was Haastrup
+Jim's (M3). The implementation was built against a frozen design: every
+hyperparameter, the factor count, the sample split and the decision rules were
+fixed on 2000–2009 data and hashed into `config/design_freeze.yaml` before the
+2010–2024 evaluation sample was run (M4, M5). The draft project, including the
+full walk-forward backtest and the first round of statistical testing, was
+submitted at M6. M7 responded to supervisor and peer feedback: the Clark–West
+inference was corrected, the forecaster ablation and the by-forecaster
+portfolio comparison were added, the market analysis was cut, and the report
+was condensed to its present length.
+
+Peer review changed the work materially twice. The M5 reviewers identified a
+standardisation leak in the ridge benchmark and an inconsistency between the
+correlation and covariance spectra; both are now fixed and both are asserted by
+unit tests rather than by prose. The M6 feedback asked that the forecast-level
+tests carry the conclusions, which is what exposed the pooled-inference error
+in section 5.4.
+
+---
+
 ## Data and code availability
 
 All data is public: Fama–French industry portfolios from the Kenneth R. French
