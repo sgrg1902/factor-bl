@@ -1,0 +1,16 @@
+name: factor-bl
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy=2.*
+  - pandas=2.*
+  - scipy=1.*
+  - scikit-learn=1.*
+  - matplotlib=3.*
+  - pyyaml
+  - pytest
+  - tabulate
+  - pip
+  - pip:
+      - torch==2.*

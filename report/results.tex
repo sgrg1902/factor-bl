@@ -1,0 +1,443 @@
+% ---------------------------------------------------------------------------
+%  Sections 9-12: results, discussion, work plan, code.
+% ---------------------------------------------------------------------------
+
+\section{Results}
+\label{sec:results}
+
+\paragraph{What is complete and what is not.} This is a draft, and the
+distinction matters, so it is stated plainly rather than left to be inferred.
+
+Complete: the data pipeline, the factor module, the forecasters, the
+$2\times2$ view construction, the Black--Litterman engine, the backtest and
+the evaluation code, together with a test suite of 29 unit and integration
+tests that passes end to end. Complete: the design-sample evidence in
+Sections~\ref{sec:res:data}--\ref{sec:power}. Complete: the primary
+walk-forward run over 2010--2024 reported in
+Sections~\ref{sec:res:portfolio}--\ref{sec:res:meaning}, covering all four
+cells, their neutral-view controls, the 200-draw time-shift placebo, the
+paired bootstrap, the deflated Sharpe ratio and the forecast-level tests.
+
+Outstanding for M7: the ablations and sensitivities listed in the freeze file
+-- the GRU and ridge forecasters, $K = 2$ and $4$, dropping the first factor
+view, the 49-industry universe for H2, the cost and $\tau$ sensitivities, the
+budget-only optimiser and the Select Sector SPDR variant. The primary
+specification was fixed in advance and is the only one reported here, so the
+trial count used in the deflated Sharpe ratio reflects the planned list rather
+than a search already carried out.
+
+No provisional or illustrative number appears anywhere in this report. Every
+figure regenerates from the repository.
+
+\paragraph{How the engine was verified.} Every structural claim this report
+makes is an assertion in the test suite rather than a statement of faith.
+Three are worth naming because they changed what the report says:
+
+\begin{itemize}
+\item \texttt{test\_neutral\_views\_leave\_the\_posterior\_mean\_at\_the\_prior}
+  confirms $Q = P\Pi \Rightarrow \mu_{BL} = \Pi$ for any $P$ and $\Omega$,
+  which is the identity the whole control design rests on, while
+  \texttt{test\_neutral\_views\_still\_change\_the\_posterior\_covariance}
+  confirms the covariance is \emph{not} invariant -- so the control is
+  necessary, not decorative.
+\item \texttt{test\_weight\_tilt\_is\_a\_combination\_of\_the\_view\_portfolios}
+  verifies Equation~\eqref{eq:hl} to machine precision. It also corrects the
+  M5 text: the He--Litterman property holds for the portfolio \emph{weights},
+  not for the posterior mean. The mean tilt carries a leading $\Sigma$ and
+  generally leaves the row space of $P$; the weight tilt does not, because the
+  optimiser cancels that $\Sigma$. The earlier wording conflated the two.
+\item \texttt{test\_first\_factor\_row\_is\_not\_dollar\_neutral} settles the
+  scaling question a reviewer raised by measurement rather than assertion.
+\end{itemize}
+
+\subsection{Data pipeline}
+\label{sec:res:data}
+
+The constructed capitalisation weights reproduce the published market factor
+closely, which is what licenses using them for the equilibrium prior. Over
+2000--2024 the correlation is 0.9997 and the annualised tracking error is
+0.52\% (0.77\% on the design sample, 0.25\% on the evaluation sample). The M5
+report quoted 0.45\%; the pipeline recomputes the figure at run time rather
+than carrying the earlier number forward, and the recomputed value is the one
+reported here.
+
+\paragraph{The data is the vintage M5 used.} Before any result was produced we
+checked this implementation against the statistics the earlier module
+published, using \texttt{verify\_data.py}. The design sample has 2,515 trading
+days, the Marchenko--Pastur edge is 1.2304, the leading correlation
+eigenvalues are 18.3516, 1.7693, 1.4885 and 0.8909, and three clear the edge on
+the 30 industries against four on the 49 -- every one of which reproduces
+exactly. That simultaneously confirms the data vintage and that the rewritten
+factor module agrees with the original where the two should agree.
+
+\paragraph{One quantity did not reproduce, and it locates the reviewers'
+objection precisely.} M5 reported a top-three variance share of 74.46\%. This
+pipeline computes 72.03\%. Both figures are correct; they are shares of
+different spectra. The correlation eigenvalues sum to $N = 30$ by
+construction and their top-three share is 72.0313\%, while the covariance
+spectrum gives 74.4612\%. The eigenvalues printed alongside that figure in M5
+are the \emph{correlation} eigenvalues, so the sentence mixed the two
+conventions. This is the correlation-versus-covariance inconsistency the peer
+reviewers identified, now located to four decimal places rather than described
+in general terms, and it is the reason Section~\ref{sec:factors} settles on
+the correlation matrix throughout.
+
+One feature of the sample matters for interpretation and is easy to miss.
+Equal weighting beat the capitalisation-weighted industry market by roughly 6
+percentage points a year over 2000--2009 and lagged it by about 1.6 points a
+year over 2010--2024. Any specification whose errors tilt it towards equal
+weighting will therefore flatter itself on the design sample and punish itself
+on the evaluation sample. Section~\ref{sec:zeroskill} shows the asset-level
+arm has exactly that tilt under noise, which is a reason to expect its
+design-sample behaviour to overstate its evaluation-sample behaviour.
+
+\subsection{How many factors clear the noise edge}
+\label{sec:res:factors}
+
+\input{tables/factor_count}
+
+Three eigenvalues clear the edge on the 30 industries and four on the 49, so
+$K$ is 3 and 4 respectively. The top three components carry 74.5\% of the
+variance on the 30-industry panel. The fourth and fifth eigenvalues, 0.89 and
+0.69, sit inside the noise band, which is the evidence behind the reviewer's
+instruction to prefer $K = 3$ over the $K = 5$ used in the problem statement.
+
+\paragraph{The factor rows, measured.} All three rows carry unit gross
+exposure by construction. Their median \emph{net} exposures across the 65
+quarterly bases are $1.00$, $0.29$ and $-0.14$. Factor~1 is therefore a fully
+invested long row, and factors 2 and 3 are partially hedged rather than
+dollar-neutral. The M5 description of every row as dollar-neutral with unit
+$L_1$ norm cannot hold for a same-signed row and does not hold for the others
+either, so the claim is dropped rather than softened.
+
+\paragraph{Stability.} Under the alignment rule the median absolute cosine
+between consecutive quarters is 0.9997, 0.9939 and 0.9938 for the three
+factors, with none of the 65 transitions falling below 0.9 and fifth
+percentiles of 0.999, 0.963 and 0.959. The factor a network is trained on in
+one quarter is therefore the same object it forecasts in the next, which is
+what the first reviewer asked us to guarantee. The cost is that factors 2 and
+3 drift away from the variance-ranked eigenvectors over time, so we describe
+them as a basis for the top-three subspace rather than as individually
+interpretable components.
+
+\subsection{Is the factor target simply easier?}
+\label{sec:res:preview}
+
+\input{tables/forecast_preview}
+
+Three readings. First, weekly predictability is very weak: every out-of-sample
+$R^2$ is negative, so on the design sample a ridge regression does not beat a
+zero forecast on either target. Second, the target nonetheless matters -- the
+factor-trained forecaster is less bad than the industry-trained one on both
+scorings. Third, and this is the point of the exercise, that difference exists
+\emph{before} any Black--Litterman step, which means a win for cell B could be
+a target effect rather than a structure effect. This is the confound the first
+reviewer raised, it is real and measurable at the forecast level, and it is
+why cells C and D exist.
+
+\subsection{What the headline looks like with zero skill}
+\label{sec:zeroskill}
+
+\input{tables/construction_effect}
+
+This is the most consequential design-sample result. With forecasts carrying
+no information whatsoever, the factor arm still beats the asset arm on the
+headline statistic, by about $+0.52$ in information ratio when forecast errors
+are independent week to week and about $+0.25$ when they are highly
+persistent. The mechanism is not subtle: for the same forecast noise, thirty
+asset views move the portfolio much more than three factor views, so the asset
+arm pays far more in noise trading. The long-only cap then converts that noise
+into a systematic tilt -- the average zero-skill asset tilt has an active
+share near 20\% and correlates strongly with the direction of equal weighting,
+against roughly 7\% and almost no such correlation for factor views.
+
+Two consequences follow, and both are built into the protocol. A raw Sharpe
+comparison between the arms would measure the trading footprint of the
+structure rather than the information in the views, which is why the headline
+is value added over each cell's own control. And because a head start of this
+size survives even that control, the headline must additionally be read
+against the time-shift placebo rather than against zero.
+
+\subsection{How large an effect can fifteen years detect?}
+\label{sec:power}
+
+\input{tables/power}
+
+In the zero-skill runs the value-added series of A and B were essentially
+uncorrelated and those of A and C correlated around 0.45. At those
+correlations the design can reliably detect a $\dir$ of roughly 1.0 for
+$B - A$ and roughly 0.75 for $C - A$. Testing a single cell's information
+ratio against zero needs about 0.65.
+
+This is a sobering number and it changes how the results must be reported. An
+effect of that size would be extraordinary for a weekly equity strategy, so
+the portfolio-level test is underpowered for anything realistic. Accordingly,
+and following the reviewer's instruction: the forecast-level tests are the
+primary evidence; $\dir$ is reported as an effect size with an interval and a
+placebo percentile; an interval containing zero is reported as
+\emph{uninformative}, not as evidence of no effect; and H2, which is a
+difference of differences and therefore noisier still, is explicitly
+exploratory.
+
+\subsection{Walk-forward results, 2010--2024}
+\label{sec:res:portfolio}
+
+The run covers 753 weekly rebalances. The primary specification is as frozen:
+LSTM, $K = 3$, 30 industries, long-only with a 25\% cap, $\lambda = 2.5$,
+$\tau = 0.05$, 10 basis points per side.
+
+\input{tables/portfolio}
+
+\paragraph{The views destroy value in every cell.} This is the first thing to
+report because it conditions everything else. The neutral-view controls earn a
+net Sharpe ratio of about 0.84 over 2010--2024. Every live cell earns about
+0.20. The information ratio of value added is close to $-1$ in all four cells:
+$-1.04$ for A, $-0.96$ for B, $-1.16$ for C and $-1.02$ for D. At this signal
+level, after costs and through a long-only optimiser, the deep-learning views
+are worse than having no views at all.
+
+\paragraph{The mechanism behaves exactly as the theory says.} The structure
+does what it is supposed to do. Views on three factor portfolios occupy
+1.50 of the posterior's 30 degrees of freedom, measured as
+$\operatorname{tr}[(A+B)^{-1}B]$, against 7.37 for thirty asset views -- a
+factor of five. Turnover per rebalance is 0.73 for cell~B against 0.87 for
+cell~A, and annual cost falls from 4.38\% to 3.67\%. The restriction is real
+and it is large. It simply does not convert into better value added.
+
+\input{tables/headline}
+
+\paragraph{H1 is a null.} $\dir = +0.080$ with a 95\% bootstrap interval of
+$[-0.290, +0.442]$ and $p = 0.67$. The interval comfortably contains zero.
+
+\input{tables/placebo_results}
+
+\paragraph{And the placebo agrees.} Across 200 time-shifted draws the placebo
+distribution of $\dir$ has mean $-0.067$ and standard deviation $0.205$, with
+a 95th percentile of $+0.229$. The observed $+0.080$ sits at the 77th
+percentile of that distribution, well short of the 95th percentile the
+pre-registered rule requires. On both the bootstrap and the placebo criterion,
+H1 is not supported.
+
+\paragraph{H3: no structure effect, and a hint of a target effect.} The two
+structure comparisons point in opposite directions and neither is
+distinguishable from zero: $C - A = -0.118$ ($p = 0.46$) and $B - D = +0.062$
+($p = 0.69$). The pre-registered rule for H3 requires both to be positive, so
+H3 is not supported either. The largest of the four decomposed effects is a
+\emph{target} effect, $B - C = +0.198$ ($p = 0.15$), which is the same
+direction the design-sample preview showed and which the forecast-level
+evidence below supports more strongly.
+
+\paragraph{An uncomfortable detail, reported rather than buried.} In the
+placebo runs the mean information ratio of value added was $-0.62$ for cell~A
+and $-0.69$ for cell~B. Both live cells did \emph{worse} than their own
+time-shifted counterparts. Scrambling the timing of the forecasts improved
+them. Combined with the forecast-level results below, which show genuine but
+tiny predictive content, the most plausible reading is that the live forecasts
+are correlated across assets and across time in a way that produces a
+persistent and costly tilt once the long-only cap binds -- the same mechanism
+the design-sample zero-skill study identified, but driven by systematic rather
+than random view errors. We offer that as a hypothesis, not a finding; testing
+it properly would need a decomposition of turnover into signal and noise,
+which is on the M7 list.
+
+\subsection{Forecast-level evidence}
+\label{sec:res:forecast}
+
+\input{tables/forecast_tests}
+
+\paragraph{No forecaster beats a zero forecast on $R^2$.} Out-of-sample $R^2$
+is negative everywhere: $-0.64\%$ for the asset forecaster on industries,
+$-0.12\%$ for the factor forecaster mapped back to industries, $-0.68\%$ and
+$-0.52\%$ on the factor targets. That ordering matters -- on the shared
+industry target, the factor-trained model is five times less bad than the
+asset-trained one.
+
+\paragraph{But Clark--West finds real predictive content.} Against the nested
+zero benchmark the Clark--West statistic is 5.29 for cell~A ($p = 6 \times
+10^{-8}$) and 6.46 for cell~D ($p = 5 \times 10^{-11}$) on industry returns,
+and 1.50 and 1.41 on the factor targets ($p = 0.067$ and $0.079$). This is not
+a contradiction of the negative $R^2$: Clark--West exists precisely because a
+larger model is penalised under the null by the noise in its own parameters,
+which makes raw $R^2$ a biased yardstick for a nested comparison. The networks
+have found something. It is simply far too small to survive a posterior, an
+optimiser and 10 basis points.
+
+\paragraph{How small, concretely.} The attenuation slopes tell the story. A
+regression of realised on forecast returns gives a slope of 0.017 for cell~A,
+0.165 for D, 0.211 for C and 0.268 for B -- all far below one, meaning the
+forecasts carry roughly the right sign but a small fraction of the right
+magnitude. Forecast dispersion is about 0.0036--0.0040 against a realised
+dispersion of 0.0355 on industries, so the models predict about a tenth of the
+variation that actually occurs. Information coefficients run from 0.0019 for
+cell~A to 0.0404 for cell~B. Black--Litterman reads magnitudes, not just
+signs, so a view that is directionally right and an order of magnitude too
+small is a view the posterior barely moves on -- and the small movement it
+does make still costs turnover.
+
+\paragraph{The target effect is clearest here.} On the identical industry
+target, the factor-trained forecaster achieves an information coefficient of
+0.0166 against 0.0019 for the asset-trained one, and an attenuation slope ten
+times closer to one. The Diebold--Mariano test of that comparison gives a
+statistic of 1.27 ($p = 0.20$), so the difference is not conventionally
+significant, but the direction is consistent across every diagnostic and
+across both the design and evaluation samples. Forecasting a few diversified
+portfolios is easier than forecasting thirty industries. That was the confound
+the first reviewer identified, and the $2\times2$ design has now measured it
+rather than argued about it.
+
+\input{tables/deflated}
+
+\paragraph{Nothing survives the trial count.} The deflated Sharpe
+probabilities are 0.22, 0.21, 0.21 and 0.27 for the four cells. Adjusted for
+the ten specifications in the freeze file, no cell's Sharpe ratio is
+distinguishable from what the best of ten random strategies would have
+produced. We report this rather than quoting raw Sharpe ratios.
+
+\subsection{What the results mean}
+\label{sec:res:meaning}
+
+Reading the outcome table fixed in Section~\ref{sec:evaluation} against what
+happened, this is the third row: A and B are indistinguishable, so the view
+structure is not the binding constraint at this signal level, and effort
+belongs in forecasting skill and in $\Omega$.
+
+That conclusion is worth stating carefully, because two different claims could
+be made from the same numbers and only one of them is supported.
+
+What the evidence does support: within this universe, this period and this
+forecaster, moving deep-learning views from thirty assets onto three factor
+portfolios changes turnover and the degrees of freedom the views control by
+large and measurable amounts, and changes net value added by an amount
+indistinguishable from zero. The mechanism is real; the economic consequence
+is not detectable.
+
+What the evidence does not support: that factor views are useless, or that
+they would remain useless with a better forecaster. The design cannot address
+that. Every cell here is operating on forecasts with information coefficients
+between 0.002 and 0.04 and attenuation slopes below 0.3, and three of the four
+destroy about one unit of information ratio against their own control. When
+the input is that weak, the question of how best to route it into a posterior
+is close to moot. The honest summary is that we have tested the structure
+hypothesis at a signal level too low for the structure to matter, and the
+power analysis in Section~\ref{sec:power} said in advance that this was the
+likely outcome.
+
+That is still a result, and by the success criteria fixed before the
+evaluation sample was opened it is a successful one: the cells differed only
+in $P$ and $Q$, every hypothesis was evaluated in its pre-specified direction,
+every difference is reported with an interval and a placebo percentile, and
+every number here regenerates from the repository with one command.
+
+% ================================================================ DISCUSSION
+\section{Discussion and limitations}
+
+\paragraph{What the design can and cannot establish.} The design can establish
+whether, within this universe and at this signal level, the structure of the
+views changes what a Black--Litterman portfolio earns net of costs. It cannot
+establish that factor views are better in general. The power analysis is the
+binding constraint: fifteen years of weekly rebalances resolve only large
+differences, so a null portfolio result will mean "not resolvable here"
+rather than "no effect", and we will say so.
+
+\paragraph{Known limitations.}
+\begin{itemize}
+\item \textbf{Tradability.} Industry portfolios are not directly investable,
+  so the cost assumption is an approximation. The Select Sector SPDR variant
+  is the honest check on this and is reported as a stretch result.
+\item \textbf{Statistical factors are not economic ones.} Procrustes rotation
+  buys stability at the cost of interpretability, and variance-ranked
+  components can miss weak but priced factors \citep{LettauPelger2020}. We
+  vary $K$ rather than claim the components are the right ones.
+\item \textbf{One market, one period.} US industries over 2010--2024, a period
+  in which \citet{FischerKrauss2018} warn that equity predictability had
+  largely been arbitraged away. A null result may be a statement about the
+  period as much as about the method.
+\item \textbf{Long-only constraints penalise the factor arm.} Factor rows 2
+  and upward are close to dollar-neutral, and a long-only cap lowers the
+  transfer coefficient of long--short views \citep{Clarke2002}. The
+  budget-only variant exists to measure how much this costs.
+\item \textbf{The placebo breaks one pairing.} Holding $\Omega$ fixed while
+  shifting the views severs the link between a forecast and its own
+  uncertainty. We accept that to keep the placebo comparable with the live
+  run, and we report it as a limitation rather than burying it.
+\end{itemize}
+
+\paragraph{What would make the result more credible.} More independent
+universes, a longer sample, and a second forecaster family. The repository is
+structured so each is a configuration change rather than a rewrite.
+
+% ================================================================ WORK PLAN
+\section{Work plan}
+
+\input{tables/workplan}
+
+\paragraph{Division of work.} Unchanged from M1. Haastrup Jim leads the data
+pipeline and the forecasting models; Shivanshu Garg leads the
+Black--Litterman engine, the view construction and the evaluation; both work
+on the analysis and the report. Each module has one owner and one reviewer,
+and changes reach the shared repository through reviewed pull requests.
+
+% ===================================================================== CODE
+\section{Code}
+\label{sec:code}
+
+The repository reproduces every table and figure in this report from the raw
+files with a single command. Its layout follows the modules described in
+Section~\ref{sec:method}.
+
+\begin{verbatim}
+factor-bl/
+  config/design_freeze.yaml   frozen design, hyperparameters, raw-input hashes
+  src/data_loader.py          French and FRED parsing; point-in-time cap weights
+  src/factors.py              correlation PCA, Procrustes alignment, basis transfer
+  src/features.py             sequence windows, embargo, train-only standardisation
+  src/forecaster.py           LSTM, GRU, ridge and zero forecasters
+  src/views.py                the 2x2 cells, neutral controls, the Omega rule
+  src/black_litterman.py      posterior moments, equilibrium prior, optimiser
+  src/backtest.py             walk-forward training and portfolio simulation
+  src/evaluation.py           bootstrap, placebo, deflated Sharpe, CW and DM tests
+  tests/                      29 tests: BL algebra, factors, leakage, end to end
+  run_all.py                  --stage design | evaluate | all
+  environment.yml             pinned environment
+\end{verbatim}
+
+\paragraph{The part worth reading.} Two functions carry the argument. The
+first is the posterior, which is the textbook expression but is the thing the
+neutral control exploits:
+
+\begin{verbatim}
+def posterior(pi, sigma, tau, p, q, omega):
+    omega_inv = np.diag(1.0 / omega) if omega.ndim == 1 else np.linalg.inv(omega)
+    a = np.linalg.inv(tau * sigma)     # prior precision
+    b = p.T @ omega_inv @ p            # view precision, mapped to assets
+    joint = np.linalg.inv(a + b)
+    mu = joint @ (a @ pi + p.T @ omega_inv @ q)
+    sigma_bl = sigma + joint
+    dof = float(np.trace(joint @ b))   # degrees of freedom the views occupy
+    return BLResult(mu, sigma_bl, dof)
+\end{verbatim}
+
+The second is view construction, which is the only place the four cells
+differ. Everything else in the pipeline is shared line for line, and that is
+what makes the comparison controlled:
+
+\begin{verbatim}
+def build_q(cell, asset_forecast, factor_forecast, basis):
+    if cell == "A":   # baseline: one absolute view per industry
+        return asset_forecast
+    if cell == "B":   # proposal: one view per factor portfolio
+        return factor_forecast
+    if cell == "C":   # asset forecasts aggregated into factor views
+        return basis.loadings @ asset_forecast
+    if cell == "D":   # factor forecasts spread back over industries
+        return basis.pseudo_inverse() @ factor_forecast
+\end{verbatim}
+
+\paragraph{Reproduction.}
+\begin{verbatim}
+conda env create -f environment.yml && conda activate factor-bl
+python -m pytest tests/ -q          # 29 tests
+python run_all.py --stage design    # 2000-2009 only, then writes the freeze file
+python run_all.py --stage evaluate  # walk-forward 2010-2024
+python report/make_tables.py        # regenerate every LaTeX table
+\end{verbatim}
