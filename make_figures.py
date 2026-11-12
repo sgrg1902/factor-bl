@@ -129,10 +129,13 @@ def fig_eigenvalues():
 
 
 # ----------------------------------------------------------------- figure 2
-def fig_value_added():
+def fig_value_added(compact=False):
+    """The core result.  ``compact`` drops the footnote and shortens the
+    canvas, for the one-page Solution Design Document where the surrounding
+    prose already supplies the method."""
     added = pd.read_pickle(CACHE / "cells_primary.pkl")["added"]
 
-    fig, ax = plt.subplots(figsize=(7.4, 3.2))
+    fig, ax = plt.subplots(figsize=(7.4, 2.5 if compact else 3.2))
     for cell, colour, label, dy in (
             ("A", BLUE, "Cell A - views on 30 industries", 9),
             ("B", ORANGE, "Cell B - views on 3 factors", -9)):
@@ -153,6 +156,9 @@ def fig_value_added():
     ax.set_title("Both view structures destroy value against their own "
                  "control, throughout the evaluation sample", pad=9,
                  fontsize=10)
+    if compact:
+        save(fig, "fig02_value_added_compact")
+        return
     fig.text(0.005, -0.12,
              "Value added is each cell's net return less that of its "
              "neutral-view control, which shares the same P, Omega, tau, "
@@ -402,7 +408,8 @@ def fig_headline_by_forecaster():
 def main():
     print(f"figures -> {FIGS}")
     for fn in (fig_eigenvalues, fig_value_added, fig_placebo, fig_clark_west,
-               fig_target_effect, fig_mechanism, fig_headline_by_forecaster):
+               fig_target_effect, fig_mechanism, fig_headline_by_forecaster,
+               lambda: fig_value_added(compact=True)):
         try:
             fn()
         except Exception as exc:                                 # noqa: BLE001
