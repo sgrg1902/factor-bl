@@ -1,0 +1,58 @@
+k_factors: 3
+universe: 30
+primary_forecaster: lstm
+backtest:
+  horizon: 5
+  lookback: 60
+  lam: 2.5
+  tau: 0.05
+  cov_span: 180
+  cov_window: 756
+  factor_window: 504
+  cap: 0.25
+  long_only: true
+  cost_bp: 10.0
+  omega_window: 52
+  omega_minimum: 26
+  implementation_lag: 0
+training:
+  hidden: 64
+  dropout: 0.2
+  lookback: 60
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 40
+  patience: 6
+  validation_fraction: 0.2
+  embargo: 5
+  seeds:
+  - 0
+  - 1
+  - 2
+  huber_delta: 1.0
+  device: cpu
+design_sample:
+- '2000-01-03'
+- '2009-12-31'
+evaluation_sample:
+- '2010-01-04'
+- '2024-12-31'
+variants:
+- 'forecaster: gru'
+- 'forecaster: ridge'
+- 'K: 2, 4'
+- drop factor 1
+- 'universe: 49 industries'
+- 'cost: 0, 20, 30 bp'
+- 'lambda: 1.0'
+- 'tau: 0.025, 0.10'
+- budget-only optimiser
+raw_inputs_sha256:
+  30_Industry_Portfolios_daily_CSV.zip: e9278f00793c8b6d59f2ef6fd813af97d02ec601bfe8a835b111c6b65c1b24c6
+  30_Industry_Portfolios_CSV.zip: 0d98de64bf37979080834b4d6809fee9b7882f64d823f3881d61593241633c11
+  49_Industry_Portfolios_daily_CSV.zip: b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520
+  49_Industry_Portfolios_CSV.zip: d1a3b0b9896e1e633ed2aa85e24ca144d7998f8ab2ff344e2379383ebeb7b836
+  F-F_Research_Data_Factors_daily_CSV.zip: 96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89
+  FRED_DTB3.csv: c95a32b4e43adb08afa507d8d693d2b541e3c4559882aada116bd2e5f03032af
+config_sha256: dfff3b31a1ee4ac4dfb8d5d644b0239659e9f39cbcabc5111baae1b73e391f8c

@@ -1,0 +1,293 @@
+\begin{thebibliography}{47}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Arnott et~al.(2019)Arnott, Harvey, and Markowitz]{Arnott2019}
+Robert~D. Arnott, Campbell~R. Harvey, and Harry Markowitz.
+\newblock A backtesting protocol in the era of machine learning.
+\newblock \emph{The Journal of Financial Data Science}, 1\penalty0
+  (1):\penalty0 64--74, 2019.
+
+\bibitem[Bailey and L{\'o}pez~de Prado(2014)]{BaileyPrado2014}
+David~H. Bailey and Marcos L{\'o}pez~de Prado.
+\newblock The deflated {Sharpe} ratio: Correcting for selection bias, backtest
+  overfitting, and non-normality.
+\newblock \emph{The Journal of Portfolio Management}, 40\penalty0 (5):\penalty0
+  94--107, 2014.
+
+\bibitem[Barua and Sharma(2022)]{Barua2023}
+Ronil Barua and Anil~K. Sharma.
+\newblock Dynamic {Black--Litterman} portfolios with views derived via
+  {CNN-BiLSTM} predictions.
+\newblock \emph{Finance Research Letters}, 49:\penalty0 103111, 2022.
+
+\bibitem[Best and Grauer(1991)]{BestGrauer1991}
+Michael~J. Best and Robert~R. Grauer.
+\newblock On the sensitivity of mean-variance-efficient portfolios to changes
+  in asset means.
+\newblock \emph{The Review of Financial Studies}, 4\penalty0 (2):\penalty0
+  315--342, 1991.
+
+\bibitem[Black and Litterman(1992)]{BlackLitterman1992}
+Fischer Black and Robert Litterman.
+\newblock Global portfolio optimization.
+\newblock \emph{Financial Analysts Journal}, 48\penalty0 (5):\penalty0 28--43,
+  1992.
+
+\bibitem[{Boston Consulting Group}(2025)]{BCG2025}
+{Boston Consulting Group}.
+\newblock Global asset management report, 2025.
+
+\bibitem[Cheung(2013)]{Cheung2013}
+Wing Cheung.
+\newblock The augmented {Black--Litterman} model: A ranking-free approach to
+  factor-based portfolio construction and beyond.
+\newblock \emph{Quantitative Finance}, 13\penalty0 (2):\penalty0 301--316,
+  2013.
+
+\bibitem[Chopra and Ziemba(1993)]{ChopraZiemba1993}
+Vijay~K. Chopra and William~T. Ziemba.
+\newblock The effect of errors in means, variances, and covariances on optimal
+  portfolio choice.
+\newblock \emph{The Journal of Portfolio Management}, 19\penalty0 (2):\penalty0
+  6--11, 1993.
+
+\bibitem[Clark and West(2007)]{ClarkWest2007}
+Todd~E. Clark and Kenneth~D. West.
+\newblock Approximately normal tests for equal predictive accuracy in nested
+  models.
+\newblock \emph{Journal of Econometrics}, 138\penalty0 (1):\penalty0 291--311,
+  2007.
+
+\bibitem[Clarke et~al.(2002)Clarke, de~Silva, and Thorley]{Clarke2002}
+Roger Clarke, Harindra de~Silva, and Steven Thorley.
+\newblock Portfolio constraints and the fundamental law of active management.
+\newblock \emph{Financial Analysts Journal}, 58\penalty0 (5):\penalty0 48--66,
+  2002.
+
+\bibitem[Connor and Korajczyk(1986)]{ConnorKorajczyk1986}
+Gregory Connor and Robert~A. Korajczyk.
+\newblock Performance measurement with the arbitrage pricing theory.
+\newblock \emph{Journal of Financial Economics}, 15\penalty0 (3):\penalty0
+  373--394, 1986.
+
+\bibitem[DeMiguel et~al.(2009)DeMiguel, Garlappi, and Uppal]{DeMiguel2009}
+Victor DeMiguel, Lorenzo Garlappi, and Raman Uppal.
+\newblock Optimal versus naive diversification: How inefficient is the {1/N}
+  portfolio strategy?
+\newblock \emph{The Review of Financial Studies}, 22\penalty0 (5):\penalty0
+  1915--1953, 2009.
+
+\bibitem[Diebold and Mariano(1995)]{DieboldMariano1995}
+Francis~X. Diebold and Roberto~S. Mariano.
+\newblock Comparing predictive accuracy.
+\newblock \emph{Journal of Business and Economic Statistics}, 13\penalty0
+  (3):\penalty0 253--263, 1995.
+
+\bibitem[Ehsani and Linnainmaa(2022)]{EhsaniLinnainmaa2022}
+Sina Ehsani and Juhani~T. Linnainmaa.
+\newblock Factor momentum and the momentum factor.
+\newblock \emph{The Journal of Finance}, 77\penalty0 (3):\penalty0 1877--1919,
+  2022.
+
+\bibitem[{ETFGI}(2026)]{ETFGI2026}
+{ETFGI}.
+\newblock Global etf industry assets report, 2026.
+
+\bibitem[Fischer and Krauss(2018)]{FischerKrauss2018}
+Thomas Fischer and Christopher Krauss.
+\newblock Deep learning with long short-term memory networks for financial
+  market predictions.
+\newblock \emph{European Journal of Operational Research}, 270\penalty0
+  (2):\penalty0 654--669, 2018.
+
+\bibitem[Grinold(1989)]{Grinold1989}
+Richard~C. Grinold.
+\newblock The fundamental law of active management.
+\newblock \emph{The Journal of Portfolio Management}, 15\penalty0 (3):\penalty0
+  30--37, 1989.
+
+\bibitem[Gu et~al.(2020)Gu, Kelly, and Xiu]{GuKellyXiu2020}
+Shihao Gu, Bryan Kelly, and Dacheng Xiu.
+\newblock Empirical asset pricing via machine learning.
+\newblock \emph{The Review of Financial Studies}, 33\penalty0 (5):\penalty0
+  2223--2273, 2020.
+
+\bibitem[Gupta and Kelly(2019)]{GuptaKelly2019}
+Tarun Gupta and Bryan Kelly.
+\newblock Factor momentum everywhere.
+\newblock \emph{The Journal of Portfolio Management}, 45\penalty0 (3):\penalty0
+  13--36, 2019.
+
+\bibitem[Haddad et~al.(2020)Haddad, Kozak, and Santosh]{Haddad2020}
+Valentin Haddad, Serhiy Kozak, and Shrihari Santosh.
+\newblock Factor timing.
+\newblock \emph{The Review of Financial Studies}, 33\penalty0 (5):\penalty0
+  1980--2018, 2020.
+
+\bibitem[Harvey et~al.(2016)Harvey, Liu, and Zhu]{Harvey2016}
+Campbell~R. Harvey, Yan Liu, and Heqing Zhu.
+\newblock {\ldots} and the cross-section of expected returns.
+\newblock \emph{The Review of Financial Studies}, 29\penalty0 (1):\penalty0
+  5--68, 2016.
+
+\bibitem[He and Litterman(1999)]{HeLitterman1999}
+Guangliang He and Robert Litterman.
+\newblock The intuition behind {Black--Litterman} model portfolios.
+\newblock Technical report, Goldman Sachs Investment Management Research, 1999.
+
+\bibitem[Idzorek(2007)]{Idzorek2007}
+Thomas~M. Idzorek.
+\newblock A step-by-step guide to the {Black--Litterman} model: Incorporating
+  user-specified confidence levels.
+\newblock In Stephen Satchell, editor, \emph{Forecasting Expected Returns in
+  the Financial Markets}, pages 17--38. Academic Press, 2007.
+
+\bibitem[Jagannathan and Ma(2003)]{JagannathanMa2003}
+Ravi Jagannathan and Tongshu Ma.
+\newblock Risk reduction in large portfolios: Why imposing the wrong
+  constraints helps.
+\newblock \emph{The Journal of Finance}, 58\penalty0 (4):\penalty0 1651--1683,
+  2003.
+
+\bibitem[Jobson and Korkie(1981)]{JobsonKorkie1981}
+J.~D. Jobson and Bob~M. Korkie.
+\newblock Performance hypothesis testing with the {Sharpe} and {Treynor}
+  measures.
+\newblock \emph{The Journal of Finance}, 36\penalty0 (4):\penalty0 889--908,
+  1981.
+
+\bibitem[Kolm and Ritter(2017)]{KolmRitter2017}
+Petter~N. Kolm and Gordon Ritter.
+\newblock On the {Bayesian} interpretation of {Black--Litterman}.
+\newblock \emph{European Journal of Operational Research}, 258\penalty0
+  (2):\penalty0 564--572, 2017.
+
+\bibitem[Kolm and Ritter(2021)]{KolmRitter2021}
+Petter~N. Kolm and Gordon Ritter.
+\newblock Factor investing with {Black--Litterman--Bayes}: Incorporating factor
+  views and priors in portfolio construction.
+\newblock \emph{The Journal of Portfolio Management}, 47\penalty0 (2):\penalty0
+  113--126, 2021.
+
+\bibitem[Kolm et~al.(2021)Kolm, Ritter, and Simonian]{KolmRitterSimonian2021}
+Petter~N. Kolm, Gordon Ritter, and Joseph Simonian.
+\newblock {Black--Litterman} and beyond: The {Bayesian} paradigm in investment
+  management.
+\newblock \emph{The Journal of Portfolio Management}, 47\penalty0 (5):\penalty0
+  91--113, 2021.
+
+\bibitem[Kozak et~al.(2018)Kozak, Nagel, and Santosh]{Kozak2018}
+Serhiy Kozak, Stefan Nagel, and Shrihari Santosh.
+\newblock Interpreting factor models.
+\newblock \emph{The Journal of Finance}, 73\penalty0 (3):\penalty0 1183--1223,
+  2018.
+
+\bibitem[Kozak et~al.(2020)Kozak, Nagel, and Santosh]{Kozak2020}
+Serhiy Kozak, Stefan Nagel, and Shrihari Santosh.
+\newblock Shrinking the cross-section.
+\newblock \emph{Journal of Financial Economics}, 135\penalty0 (2):\penalty0
+  271--292, 2020.
+
+\bibitem[Laloux et~al.(1999)Laloux, Cizeau, Bouchaud, and Potters]{Laloux1999}
+Laurent Laloux, Pierre Cizeau, Jean-Philippe Bouchaud, and Marc Potters.
+\newblock Noise dressing of financial correlation matrices.
+\newblock \emph{Physical Review Letters}, 83\penalty0 (7):\penalty0 1467--1470,
+  1999.
+
+\bibitem[Ledoit and Wolf(2003)]{LedoitWolf2003}
+Olivier Ledoit and Michael Wolf.
+\newblock Improved estimation of the covariance matrix of stock returns with an
+  application to portfolio selection.
+\newblock \emph{Journal of Empirical Finance}, 10\penalty0 (5):\penalty0
+  603--621, 2003.
+
+\bibitem[Lee et~al.(2025)Lee, Kim, Kim, Kim, and Lee]{Lee2025}
+Youngbin Lee, Yejin Kim, Juhyeong Kim, Suin Kim, and Yongjae Lee.
+\newblock {LLM}-enhanced {Black--Litterman} portfolio optimization, 2025.
+\newblock arXiv:2504.14345.
+
+\bibitem[Lettau and Pelger(2020)]{LettauPelger2020}
+Martin Lettau and Markus Pelger.
+\newblock Factors that fit the time series and cross-section of stock returns.
+\newblock \emph{The Review of Financial Studies}, 33\penalty0 (5):\penalty0
+  2274--2325, 2020.
+
+\bibitem[Manish and Chahal(2026)]{ManishChahal2026}
+Manish and Rishman Jot~Kaur Chahal.
+\newblock Bridging behavioral insights and quantitative finance: {AI}-powered
+  {Black--Litterman} framework with technical and sentiment signals.
+\newblock \emph{Research in International Business and Finance}, 84:\penalty0
+  103329, 2026.
+
+\bibitem[Mar{\v c}enko and Pastur(1967)]{MarcenkoPastur1967}
+Vladimir~A. Mar{\v c}enko and Leonid~A. Pastur.
+\newblock Distribution of eigenvalues for some sets of random matrices.
+\newblock \emph{Mathematics of the USSR-Sbornik}, 1\penalty0 (4):\penalty0
+  457--483, 1967.
+
+\bibitem[Michaud(1989)]{Michaud1989}
+Richard~O. Michaud.
+\newblock The {Markowitz} optimization enigma: Is `optimized' optimal?
+\newblock \emph{Financial Analysts Journal}, 45\penalty0 (1):\penalty0 31--42,
+  1989.
+
+\bibitem[Moskowitz and Grinblatt(1999)]{MoskowitzGrinblatt1999}
+Tobias~J. Moskowitz and Mark Grinblatt.
+\newblock Do industries explain momentum?
+\newblock \emph{The Journal of Finance}, 54\penalty0 (4):\penalty0 1249--1290,
+  1999.
+
+\bibitem[Novy-Marx and Velikov(2016)]{NovyMarxVelikov2016}
+Robert Novy-Marx and Mihail Velikov.
+\newblock A taxonomy of anomalies and their trading costs.
+\newblock \emph{The Review of Financial Studies}, 29\penalty0 (1):\penalty0
+  104--147, 2016.
+
+\bibitem[Plerou et~al.(2002)Plerou, Gopikrishnan, Rosenow, Amaral, Guhr, and
+  Stanley]{Plerou2002}
+Vasiliki Plerou, Parameswaran Gopikrishnan, Bernd Rosenow, Lu{\'i}s A.~N.
+  Amaral, Thomas Guhr, and H.~Eugene Stanley.
+\newblock Random matrix approach to cross correlations in financial data.
+\newblock \emph{Physical Review E}, 65\penalty0 (6):\penalty0 066126, 2002.
+
+\bibitem[Politis and Romano(1994)]{PolitisRomano1994}
+Dimitris~N. Politis and Joseph~P. Romano.
+\newblock The stationary bootstrap.
+\newblock \emph{Journal of the American Statistical Association}, 89\penalty0
+  (428):\penalty0 1303--1313, 1994.
+
+\bibitem[{PwC}(2025)]{PwC2025}
+{PwC}.
+\newblock Asset and wealth management revolution, 2025.
+
+\bibitem[Ross(1976)]{Ross1976}
+Stephen~A. Ross.
+\newblock The arbitrage theory of capital asset pricing.
+\newblock \emph{Journal of Economic Theory}, 13\penalty0 (3):\penalty0
+  341--360, 1976.
+
+\bibitem[Sabban(2024)]{Sabban2024}
+Jose Sabban.
+\newblock Passive fund assets surpass active in the united states, 2024.
+
+\bibitem[{Wealthfront}(2025)]{Wealthfront2025}
+{Wealthfront}.
+\newblock Investment methodology white paper, 2025.
+
+\bibitem[Yuan et~al.(2025)Yuan, Jin, and Lan]{Yuan2025}
+Jin Yuan, Liwei Jin, and Feng Lan.
+\newblock A {BL-MF} fusion model for portfolio optimization: Incorporating the
+  {Black--Litterman} solution into multi-factor model.
+\newblock \emph{Finance Research Letters}, 80:\penalty0 107464, 2025.
+
+\bibitem[Zhao(2023)]{Zhao2023}
+Fanyu Zhao.
+\newblock Portfolio construction using {Black--Litterman} model and factors,
+  2023.
+\newblock arXiv:2311.04475.
+
+\end{thebibliography}

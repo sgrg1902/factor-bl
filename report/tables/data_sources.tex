@@ -1,0 +1,18 @@
+{\small
+\begin{longtable}{p{0.33\linewidth}p{0.22\linewidth}p{0.37\linewidth}}
+\caption{Data sources. All are free and public; no proprietary feed is required.}\label{tab:data}\\
+\toprule
+\textbf{Dataset} & \textbf{Source} & \textbf{Use} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Dataset} & \textbf{Source} & \textbf{Use} \\
+\midrule\endhead
+30 and 49 industry portfolios, daily value-weighted returns, 2000--2024 & Kenneth R. French Data Library & Universe, network inputs and targets (49 for H2) \\
+Number of firms in portfolios; average firm size (monthly) & Kenneth R. French Data Library & Capitalisation weights for the prior: start-of-month capitalisation drifted daily with realised returns \\
+DTB3, 3-month Treasury bill discount rate & FRED & Risk-free rate, converted to a bond-equivalent yield then de-annualised \\
+Fama--French research factors, daily & Kenneth R. French Data Library & Validation of the constructed market weights; not a strategy input \\
+S\&P 500 total-return index & Public market data & Reporting benchmark only \\
+\bottomrule
+\multicolumn{3}{p{\linewidth}}{\footnotesize Every raw file is hashed into \texttt{config/design\_freeze.yaml} so a reader can confirm they have the same vintage.} \\
+\end{longtable}
+}

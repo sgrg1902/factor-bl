@@ -1,0 +1,20 @@
+{\small
+\begin{longtable}{p{0.06\linewidth}p{0.16\linewidth}p{0.17\linewidth}p{0.21\linewidth}p{0.15\linewidth}p{0.11\linewidth}}
+\caption{Out-of-sample $R^2$ against a zero forecast, design sample, ridge benchmark.}\label{tab:forecastpreview}\\
+\toprule
+\textbf{Cell} & \textbf{Forecaster} & \textbf{Trained on} & \textbf{Scored on} & \textbf{Mean $R^2_{OS}$, \%} & \textbf{Share $>0$} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Cell} & \textbf{Forecaster} & \textbf{Trained on} & \textbf{Scored on} & \textbf{Mean $R^2_{OS}$, \%} & \textbf{Share $>0$} \\
+\midrule\endhead
+A & ridge & industry returns & industries (30) & -0.93 & 0.17 \\
+A & historical mean & industry returns & industries (30) & -0.38 & 0.33 \\
+D & ridge & factor returns & industries (30) & -0.08 & 0.47 \\
+D & historical mean & factor returns & industries (30) & -0.17 & 0.33 \\
+C & ridge & industry returns & factor portfolios (3) & -0.54 & 0.33 \\
+B & ridge & factor returns & factor portfolios (3) & -0.11 & 0.33 \\
+B & historical mean & factor returns & factor portfolios (3) & -0.25 & 0.33 \\
+\bottomrule
+\multicolumn{6}{p{\linewidth}}{\footnotesize All four averages are negative: weekly predictability is very weak even where one target beats another. The comparison that matters is paired -- A against D on industries, C against B on factors.} \\
+\end{longtable}
+}

@@ -1,0 +1,43 @@
+\paragraph{C1. Manish and Chahal (2026), \textit{Research in International Business and Finance}: deep-learning views from technical and sentiment data}
+{\small\begin{longtable}{p{0.16\linewidth}p{0.78\linewidth}}
+\toprule
+\textbf{Strengths} & Peer-reviewed and recent. Compares LSTM, GRU, BiLSTM and hybrids across technical, sentiment and combined inputs. Charges costs and analyses volatility regimes. \\ \addlinespace
+\textbf{Weaknesses} & One absolute view per sector ETF at a fixed 99\% confidence, which on our universe hands the views almost all of the posterior's degrees of freedom and switches the equilibrium anchor off. Depends on proprietary MarketPsych sentiment, so it cannot be replicated. Daily rebalancing. No verified significance test. \\ \addlinespace
+\textbf{Opportunities} & The same pipeline could be re-expressed with factor views. \\ \addlinespace
+\textbf{Threats} & Reported gains may come from overriding the prior rather than from forecast skill. Licensing blocks replication. \\ \addlinespace
+\bottomrule
+\end{longtable}}
+\noindent\textit{Implication for us.} Our asset-level arm with a measured $\Omega$ tests directly how far such results depend on the confidence setting.
+
+\paragraph{C2. Lee et al.\ (2025, preprint): large language model views}
+{\small\begin{longtable}{p{0.16\linewidth}p{0.78\linewidth}}
+\toprule
+\textbf{Strengths} & A genuinely new source of views. $\Omega$ from the dispersion of 100 sampled answers, which is at least measured. Charges 10\,bp. Partly replicable with open-weight models. \\ \addlinespace
+\textbf{Weaknesses} & $P = I$ over 50 stocks. Roughly ten months of test data, no significance tests, and a universe selected on market capitalisation during the test window. \\ \addlinespace
+\textbf{Opportunities} & The dispersion-based $\Omega$ is a good idea that deserves a longer sample. \\ \addlinespace
+\textbf{Threats} & Short samples and a look-ahead-contaminated universe make the result fragile. \\ \addlinespace
+\bottomrule
+\end{longtable}}
+\noindent\textit{Implication for us.} We adopt the measured-$\Omega$ principle but apply it to realised forecast errors over fifteen years.
+
+\paragraph{C3. Lin et al.\ (2025), ICML: latent-variable Bayesian Black--Litterman}
+{\small\begin{longtable}{p{0.16\linewidth}p{0.78\linewidth}}
+\toprule
+\textbf{Strengths} & The most rigorous treatment of $(Q, \Omega)$ in the literature; both are learned, with a closed-form posterior. Strong reported improvements in Sharpe and turnover. \\ \addlinespace
+\textbf{Weaknesses} & $P$ is fixed at the identity by hand. No transaction costs and no significance test reported. \\ \addlinespace
+\textbf{Opportunities} & Learning $P$ as well as $(Q,\Omega)$ is the natural extension. \\ \addlinespace
+\textbf{Threats} & Without costs, a turnover improvement cannot be valued. \\ \addlinespace
+\bottomrule
+\end{longtable}}
+\noindent\textit{Implication for us.} They optimise what the views say; we test what the views are about. The two are complementary.
+
+\paragraph{C4. Zhao (2023, preprint): LSTM over factor ETFs}
+{\small\begin{longtable}{p{0.16\linewidth}p{0.78\linewidth}}
+\toprule
+\textbf{Strengths} & The only work we found that puts a learned view on factors. \\ \addlinespace
+\textbf{Weaknesses} & The factors are themselves the investable universe, so $P$ is still a row of an identity matrix. The view magnitude is a fixed 1\%, not a forecast. Classification rather than estimation. No asset-level counterfactual. \\ \addlinespace
+\textbf{Opportunities} & Establishes that the question is live. \\ \addlinespace
+\textbf{Threats} & Unpublished, and the author notes robustness work is outstanding. \\ \addlinespace
+\bottomrule
+\end{longtable}}
+\noindent\textit{Implication for us.} This is the closest prior work and the clearest statement of the gap: it has no controlled comparison, which is exactly what we supply.
