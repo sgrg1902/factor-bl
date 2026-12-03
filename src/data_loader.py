@@ -33,6 +33,9 @@ FRENCH_FILES = {
     "ind49_daily": "49_Industry_Portfolios_daily_CSV.zip",
     "ind49_monthly": "49_Industry_Portfolios_CSV.zip",
     "ff_daily": "F-F_Research_Data_Factors_daily_CSV.zip",
+    "ff5_daily": "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",
+    "mom_daily": "F-F_Momentum_Factor_daily_CSV.zip",
+    "sbm25_daily": "25_Portfolios_5x5_Daily_CSV.zip",
 }
 
 # French uses these sentinels for "no data"; they must never reach the maths.
@@ -208,6 +211,42 @@ class DataStore:
         rf = self.risk_free_daily(returns.index)
         excess = returns.sub(rf, axis=0)
 
+        return Panel(returns=returns, excess=excess, weights=weights,
+                     names=list(returns.columns))
+
+    def pre2000_returns(self, n: int = 30, cutoff: str = "1999-12-31") -> pd.DataFrame:
+        """Strictly pre-2000 daily returns (decimal) for lookahead-free
+        self-supervised pretraining (e.g. 1926-1999 TS-JEPA)."""
+        daily = self.french(f"ind{n}_daily")
+        returns = _pick(daily, "Average Value Weighted Returns", "Daily") / 100.0
+        returns = returns.loc[:cutoff].dropna(how="all").fillna(0.0)
+        return returns
+
+    def economic_factors(self, include_mkt: bool = False) -> pd.DataFrame:
+        """Daily Fama-French 5-factor spreads (SMB, HML, RMW, CMA) + Momentum (Mom)
+        in decimal units over [self.start, self.end]."""
+        ff5 = next(iter(self.french("ff5_daily").values())) / 100.0
+        mom = next(iter(self.french("mom_daily").values())) / 100.0
+        cols = [c for c in ("SMB", "HML", "RMW", "CMA") if c in ff5.columns]
+        if include_mkt:
+            mkt_col = next(c for c in ff5.columns if c.replace("-", "").lower().startswith("mkt"))
+            cols = [mkt_col] + cols
+        mom_col = mom.columns[0]
+        joined = ff5[cols].join(mom[[mom_col]].rename(columns={mom_col: "Mom"}), how="inner")
+        return joined.loc[self.start:self.end].dropna()
+
+    def panel_size_bm25(self) -> Panel:
+        """25 Size x Book-to-Market daily value-weighted portfolios for universe
+        generalisation testing (with drifted equal-initialised benchmark weights)."""
+        daily = self.french("sbm25_daily")
+        returns = _pick(daily, "Average Value Weighted Returns", "Daily") / 100.0
+        returns = returns.loc[self.start:self.end].dropna(how="all").fillna(0.0)
+        rf = self.risk_free_daily(returns.index)
+        excess = returns.sub(rf, axis=0)
+        # Monthly-rebalanced equal-weight benchmark drifted daily within each month
+        months = returns.index.to_period("M")
+        growth = (1.0 + returns).groupby(months).cumprod()
+        weights = growth.div(growth.sum(axis=1), axis=0)
         return Panel(returns=returns, excess=excess, weights=weights,
                      names=list(returns.columns))
 

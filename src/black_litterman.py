@@ -78,13 +78,17 @@ def optimise(mu: np.ndarray,
              lam: float,
              cap: float | None = 0.25,
              long_only: bool = True,
-             w_prev: np.ndarray | None = None) -> np.ndarray:
-    """Maximise ``w'mu - (lambda/2) w'Sigma w`` subject to the budget and box.
+             w_prev: np.ndarray | None = None,
+             tc_penalty: float = 0.0,
+             tc_eps: float = 1e-6) -> np.ndarray:
+    """Maximise ``w'mu - (lambda/2) w'Sigma w - tc_penalty * ||w - w_prev||_1``
+    subject to the budget and box constraints.
 
-    Solved as a dense quadratic programme with SLSQP, which is ample at
-    ``N <= 49`` and avoids a solver dependency in the hot loop.  ``w_prev`` is
-    used only as a warm start, never as a turnover penalty, so the optimiser
-    carries no memory into the objective.
+    Solved as a dense convex programme with SLSQP.  When ``tc_penalty == 0``
+    (the M7 baseline), ``w_prev`` is used only as a warm start so the optimiser
+    is memoryless.  When ``tc_penalty > 0`` and ``w_prev`` is supplied, a smooth
+    Huber-L1 penalty ``sum(sqrt((w - w_prev)^2 + tc_eps^2) - tc_eps)`` creates a
+    Gârleanu-Pedersen no-trade region directly inside the objective.
     """
     n = len(mu)
 
@@ -95,13 +99,23 @@ def optimise(mu: np.ndarray,
         lower, upper = (-abs(cap) if cap is not None else -1.0,
                         abs(cap) if cap is not None else 1.0)
 
+    use_tc = tc_penalty > 0.0 and w_prev is not None
+
     def negative_utility(w):
-        return -(w @ mu) + 0.5 * lam * (w @ sigma_bl @ w)
+        val = -(w @ mu) + 0.5 * lam * (w @ sigma_bl @ w)
+        if use_tc:
+            diff = w - w_prev
+            val += tc_penalty * float(np.sum(np.sqrt(diff * diff + tc_eps * tc_eps) - tc_eps))
+        return val
 
     def gradient(w):
-        return -mu + lam * (sigma_bl @ w)
+        g = -mu + lam * (sigma_bl @ w)
+        if use_tc:
+            diff = w - w_prev
+            g = g + tc_penalty * (diff / np.sqrt(diff * diff + tc_eps * tc_eps))
+        return g
 
-    start = w_prev if w_prev is not None else np.full(n, 1.0 / n)
+    start = w_prev.copy() if w_prev is not None else np.full(n, 1.0 / n)
     start = np.clip(start, lower, upper)
     if start.sum() != 0:
         start = start / start.sum()

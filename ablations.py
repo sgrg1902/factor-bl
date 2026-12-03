@@ -77,13 +77,23 @@ def get(panel, bases, model, target, params, config, rebalances, universe, k):
     return out
 
 
-def cross_map(asset_fc, factor_fc, basis, columns, k):
-    """Cells C and D: each forecaster's output expressed in the other's space."""
+def _basis_for(date: pd.Timestamp, bases: dict) -> object:
+    """Active factor basis in force at ``date`` (matching ``src.backtest``)."""
+    keys = [d for d in sorted(bases) if d <= date]
+    if not keys:
+        raise KeyError(f"No factor basis available at {date}")
+    return bases[keys[-1]]
+
+
+def cross_map(asset_fc, factor_fc, bases, columns, k):
+    """Cells C and D: each forecaster's output expressed in the other's space,
+    using the active quarterly factor basis in force on each forecast date."""
     c = pd.DataFrame(
-        {d: basis.loadings @ asset_fc.loc[d].to_numpy() for d in asset_fc.index},
+        {d: _basis_for(d, bases).loadings @ asset_fc.loc[d].to_numpy()
+         for d in asset_fc.index},
         index=[f"F{i+1}" for i in range(k)]).T
     d = pd.DataFrame(
-        {dt: basis.pseudo_inverse() @ factor_fc.loc[dt].to_numpy()
+        {dt: _basis_for(dt, bases).pseudo_inverse() @ factor_fc.loc[dt].to_numpy()
          for dt in factor_fc.index}, index=columns).T
     return c, d
 
@@ -120,8 +130,7 @@ def run_config(store, params, config, universe, k, model):
     asset = get(panel, bases, model, "asset", params, config, rebalances, universe, k)
     factor = get(panel, bases, model, "factor", params, config, rebalances, universe, k)
 
-    basis = bases[sorted(bases)[0]]
-    c_fc, d_fc = cross_map(asset["forecast"], factor["forecast"], basis,
+    c_fc, d_fc = cross_map(asset["forecast"], factor["forecast"], bases,
                            panel.excess.columns, k)
 
     tag = f"{model}/u{universe}/K{k}"

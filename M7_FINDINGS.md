@@ -96,11 +96,11 @@ p = 0.072. So: the direction is robust, the magnitude is not resolvable.
 
 **Ridge beats both deep networks, on every measure.**
 
-| Model (K=3) | R² A | R² D | R² C | R² B | CW t | CW p | slope range |
+| Model (K=3) | R² A (%) | R² D (%) | R² C (%) | R² B (%) | CW t | CW p | slope range |
 |---|---|---|---|---|---|---|---|
-| LSTM | −0.64 | −0.12 | −0.68 | −0.52 | 1.4–1.7 | 0.04–0.06 | 0.02–0.27 |
-| GRU | −0.12 | +0.15 | +0.10 | −0.25 | 1.6–2.3 | 0.01–0.05 | 0.26–0.40 |
-| **Ridge** | **+0.54** | **+0.68** | **+0.88** | **+0.91** | **2.63–2.66** | **0.004** | **0.52–0.79** |
+| LSTM | −0.64% | −0.12% | −0.68% | −0.52% | 1.4–1.7 | 0.04–0.06 | 0.02–0.27 |
+| GRU | −0.12% | +0.15% | +0.10% | −0.25% | 1.6–2.3 | 0.01–0.05 | 0.26–0.40 |
+| **Ridge** | **+0.54%** | **+0.68%** | **+0.88%** | **+0.91%** | **2.63–2.66** | **0.004** | **0.52–0.79** |
 
 Ridge achieves a *positive* out-of-sample R² on all four targets, a clustered
 Clark–West p of 0.004, and attenuation slopes three to thirty times closer to

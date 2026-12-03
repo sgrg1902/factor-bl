@@ -202,7 +202,7 @@ class ZeroForecaster:
         return np.zeros((len(x), self.n_outputs), dtype=np.float64)
 
 
-def build_forecaster(name: str, config: TrainConfig, n_outputs: int):
+def build_forecaster(name: str, config: TrainConfig, n_outputs: int, **kwargs):
     """Factory so the backtest can name a model in configuration alone."""
     if name in {"lstm", "gru"}:
         return RecurrentForecaster(name, config)
@@ -210,4 +210,16 @@ def build_forecaster(name: str, config: TrainConfig, n_outputs: int):
         return RidgeForecaster(config)
     if name == "zero":
         return ZeroForecaster(n_outputs)
+    from .modern_forecasters import (DecisionFocusedBLForecaster,
+                                     PatchITransformerForecaster,
+                                     Pre2000TSJEPAForecaster,
+                                     SystemOneDistForecaster)
+    if name == "patch_itransformer":
+        return PatchITransformerForecaster(config, **kwargs)
+    if name == "sys1_dist":
+        return SystemOneDistForecaster(config, **kwargs)
+    if name == "df_bl":
+        return DecisionFocusedBLForecaster(config, **kwargs)
+    if name == "ts_jepa":
+        return Pre2000TSJEPAForecaster(config, **kwargs)
     raise ValueError(f"Unknown forecaster {name!r}")
