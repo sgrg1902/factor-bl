@@ -40,15 +40,14 @@ from .views import CELL_SPEC, OmegaEstimator, build_p, build_q, prior_view_varia
 
 @dataclass
 class BacktestParams:
-    """Frozen before the evaluation sample is opened.
+    """Backtest configuration for Black-Litterman portfolio simulation.
 
-    Default values reproduce the M7 capstone specification identically.
-    Publication-v2 transmission repairs are opt-in via the trailing flags:
-      * ``scale_omega_by_tau=False`` removes the tau-cancellation bug in Omega.
-      * ``center_on_pi=True`` expresses views as demeaned active surprises around P Pi.
-      * ``drop_f1=True`` projects factor views onto dollar-neutral F2..FK spreads.
-      * ``tc_hurdle_mult > 0`` adds an L1 turnover hurdle inside the QP optimiser.
-      * ``slope_shrink=True`` scales active surprises by causal trailing OLS slope.
+    Default values reproduce the pre-registered M7 design freeze
+    (``config/design_freeze.yaml``, frozen 2026-10-30 on 2000-2009).
+    The trailing flags (``scale_omega_by_tau``, ``center_on_pi``, ``drop_f1``,
+    ``tc_hurdle_mult``, ``slope_shrink``, ``omega_scale``) were introduced
+    exploratorily in V2 and must be loaded from ``config/v3_freeze.yaml`` for
+    confirmatory V3 runs.
     """
 
     horizon: int = 5                 # trading days held per rebalance
