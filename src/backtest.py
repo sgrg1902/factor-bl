@@ -35,6 +35,7 @@ from .factors import (EconomicFactorEstimator, FactorBasis, FactorEstimator,
                       drop_market_factor)
 from .features import build_sequences, forward_returns
 from .forecaster import TrainConfig, build_forecaster
+from .sample_lock import assert_window_unlocked
 from .views import CELL_SPEC, OmegaEstimator, build_p, build_q, prior_view_variance
 
 
@@ -112,18 +113,21 @@ def generate_forecasts(panel: Panel,
                        config: TrainConfig,
                        rebalances: pd.DatetimeIndex,
                        train_years: int = 10,
+                       train_days: int | None = None,
                        progress: bool = True,
                        forecaster_kwargs: dict | None = None) -> dict[str, pd.DataFrame]:
     """Train quarterly and forecast on each rebalance date, walk-forward.
 
-    ``target`` is ``"asset"`` or ``"factor"``.  Returns the forecasts, the
-    realised targets, metadata, and (for distributional/System-One models)
-    native predictive ``variance`` on the same index.
+    ``target`` is ``"asset"`` or ``"factor"``.  When ``train_days`` is given
+    (e.g. ``2268`` = fixed 9-year rolling window for V3), every quarterly refit
+    uses that exact trailing day count so all sample windows share identical
+    training history length.
     """
     calendar = panel.excess.index
     retrain_dates = sorted(bases)
     forecasts, variances, realised, meta = {}, {}, {}, []
     f_kwargs = forecaster_kwargs or {}
+    window_len = int(train_days) if train_days is not None else int(train_years * 252)
 
     for i, train_date in enumerate(retrain_dates):
         basis = bases[train_date]
@@ -137,7 +141,7 @@ def generate_forecasts(panel: Panel,
 
         # Training block: a rolling window of history ending at the train date.
         history = panel.excess.loc[:train_date]
-        block = history.tail(train_years * 252)
+        block = history.tail(window_len)
         if len(block) < 3 * 252:
             continue
 
@@ -251,6 +255,7 @@ def run_cell(cell: str,
     untouched.  ``native_omega_asset`` / ``native_omega_factor`` optionally
     supply per-date view variances directly from distributional/System-One models.
     """
+    assert_window_unlocked(start, end, panel_names=panel.names)
     spec = CELL_SPEC[cell]
     calendar = panel.excess.index
     n_assets = panel.n_assets
