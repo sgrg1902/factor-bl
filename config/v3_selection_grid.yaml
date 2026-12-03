@@ -1,0 +1,40 @@
+# Pre-declared WP3.3 selection grid (committed before any SELECTION backtest).
+# 2^4 repair flags x 4 kappa multipliers x 3 horizons = 192 configurations.
+window: SELECTION
+start: "2000-01-03"
+end: "2009-12-31"
+universe: 30
+k_factors: 3
+train_days: 2268  # Fixed 9.0 trading years (matching V2 first-fit length)
+cost_bp: 10.0
+lam: 2.5
+tau: 0.05
+cap: 0.25
+long_only: true
+
+core_forecasters:
+  - ridge
+  - lstm
+  - patch_itransformer
+  - sys1_dist
+
+secondary_forecasters:
+  - df_bl
+  - ts_jepa
+  - chronos_bolt_small
+
+grid:
+  scale_omega_by_tau: [true, false]
+  center_on_pi: [true, false]
+  drop_f1: [true, false]
+  slope_shrink: [true, false]
+  tc_hurdle_mult: [0.0, 0.25, 0.5, 1.0]
+  horizon: [5, 21, 63]
+
+selection_rules:
+  forecaster: "highest mean date-clustered Clark-West t-statistic across asset and factor targets (core set only); tie-break toward simpler model"
+  horizon: "shared horizon maximising mean of Cell A best IR(VA) and Cell B best IR(VA)"
+  cell_config: "per-cell highest net IR(VA), then 1-SE rule choosing lowest mean turnover within 1 stationary-bootstrap SE of best"
+  matched_controls:
+    A_star: "bisect omega_scale m <= 1e4 on Cell A until mean turnover matches Cell B within 2%; fallback to bisecting tc_hurdle_mult"
+    A_dof: "bisect omega_scale m on Cell A until mean effective_dof matches Cell B within 2%"
