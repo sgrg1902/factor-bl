@@ -41,15 +41,15 @@
   },
   "VtwoAssetSeInflMin": {
     "value": "2.1",
-    "source": "v2_snapshot/pub_tab01_forecasts.csv"
+    "source": "v2_snapshot/pub_tab01_models_forecast.csv"
   },
   "VtwoAssetSeInflMax": {
     "value": "3.8",
-    "source": "v2_snapshot/pub_tab01_forecasts.csv"
+    "source": "v2_snapshot/pub_tab01_models_forecast.csv"
   },
   "VtwoFactorSeInflMean": {
     "value": "1.01",
-    "source": "v2_snapshot/pub_tab01_forecasts.csv"
+    "source": "v2_snapshot/pub_tab01_models_forecast.csv"
   },
   "VtwoBaseVaA": {
     "value": "-794",
@@ -287,10 +287,6 @@
     "value": "+0.107",
     "source": "95aa408896ec1f89"
   },
-  "BwBrA": {
-    "value": "3.26",
-    "source": "95aa408896ec1f89"
-  },
   "BwIrB": {
     "value": "+0.158",
     "source": "ea7ce5a36f76f901"
@@ -329,10 +325,6 @@
   },
   "BwTcB": {
     "value": "+0.563",
-    "source": "ea7ce5a36f76f901"
-  },
-  "BwBrB": {
-    "value": "0.47",
     "source": "ea7ce5a36f76f901"
   },
   "BwIrC": {
@@ -375,10 +367,6 @@
     "value": "+0.225",
     "source": "0baaf4d89a376b2b"
   },
-  "BwBrC": {
-    "value": "0.46",
-    "source": "0baaf4d89a376b2b"
-  },
   "BwIrD": {
     "value": "+0.395",
     "source": "42413f31af63eba1"
@@ -417,10 +405,6 @@
   },
   "BwTcD": {
     "value": "-0.096",
-    "source": "42413f31af63eba1"
-  },
-  "BwBrD": {
-    "value": "3.30",
     "source": "42413f31af63eba1"
   },
   "BwIrAStar": {
@@ -463,10 +447,6 @@
     "value": "+0.169",
     "source": "c50424ecda151150"
   },
-  "BwBrAStar": {
-    "value": "7.02",
-    "source": "c50424ecda151150"
-  },
   "BwIrADof": {
     "value": "+0.117",
     "source": "1ff83e5cc7927ada"
@@ -505,10 +485,6 @@
   },
   "BwTcADof": {
     "value": "-0.002",
-    "source": "1ff83e5cc7927ada"
-  },
-  "BwBrADof": {
-    "value": "0.41",
     "source": "1ff83e5cc7927ada"
   },
   "BwDeltaIrBA": {
@@ -667,10 +643,6 @@
     "value": "+0.149",
     "source": "ac335e04c423dd1c"
   },
-  "RtBrA": {
-    "value": "4.68",
-    "source": "ac335e04c423dd1c"
-  },
   "RtIrB": {
     "value": "+0.187",
     "source": "db315f095db91043"
@@ -709,10 +681,6 @@
   },
   "RtTcB": {
     "value": "+0.615",
-    "source": "db315f095db91043"
-  },
-  "RtBrB": {
-    "value": "0.89",
     "source": "db315f095db91043"
   },
   "RtIrC": {
@@ -755,10 +723,6 @@
     "value": "+0.354",
     "source": "0d06b7bf51be8ec1"
   },
-  "RtBrC": {
-    "value": "0.89",
-    "source": "0d06b7bf51be8ec1"
-  },
   "RtIrD": {
     "value": "-0.250",
     "source": "f018028cd5325568"
@@ -797,10 +761,6 @@
   },
   "RtTcD": {
     "value": "+0.026",
-    "source": "f018028cd5325568"
-  },
-  "RtBrD": {
-    "value": "4.94",
     "source": "f018028cd5325568"
   },
   "RtIrAStar": {
@@ -843,10 +803,6 @@
     "value": "+0.256",
     "source": "8f1718e525a6b476"
   },
-  "RtBrAStar": {
-    "value": "9.52",
-    "source": "8f1718e525a6b476"
-  },
   "RtIrADof": {
     "value": "-0.662",
     "source": "b017f56e26c8ba8f"
@@ -885,10 +841,6 @@
   },
   "RtTcADof": {
     "value": "+0.111",
-    "source": "b017f56e26c8ba8f"
-  },
-  "RtBrADof": {
-    "value": "0.69",
     "source": "b017f56e26c8ba8f"
   },
   "RtDeltaIrBA": {
@@ -1047,10 +999,6 @@
     "value": "-0.101",
     "source": "0abac37cdf701a6f"
   },
-  "FwBrA": {
-    "value": "4.60",
-    "source": "0abac37cdf701a6f"
-  },
   "FwIrB": {
     "value": "-0.854",
     "source": "beaa79ee6cec9698"
@@ -1089,10 +1037,6 @@
   },
   "FwTcB": {
     "value": "+0.305",
-    "source": "beaa79ee6cec9698"
-  },
-  "FwBrB": {
-    "value": "0.57",
     "source": "beaa79ee6cec9698"
   },
   "FwIrC": {
@@ -1135,10 +1079,6 @@
     "value": "+0.215",
     "source": "aac57d2b598f0135"
   },
-  "FwBrC": {
-    "value": "0.57",
-    "source": "aac57d2b598f0135"
-  },
   "FwIrD": {
     "value": "+0.593",
     "source": "6c8377dab2215cf0"
@@ -1177,10 +1117,6 @@
   },
   "FwTcD": {
     "value": "-0.183",
-    "source": "6c8377dab2215cf0"
-  },
-  "FwBrD": {
-    "value": "4.60",
     "source": "6c8377dab2215cf0"
   },
   "FwIrAStar": {
@@ -1223,10 +1159,6 @@
     "value": "-0.152",
     "source": "0cbaef1c15b10cfc"
   },
-  "FwBrAStar": {
-    "value": "10.22",
-    "source": "0cbaef1c15b10cfc"
-  },
   "FwIrADof": {
     "value": "+0.756",
     "source": "2dcd6560caf45801"
@@ -1265,10 +1197,6 @@
   },
   "FwTcADof": {
     "value": "-0.209",
-    "source": "2dcd6560caf45801"
-  },
-  "FwBrADof": {
-    "value": "0.53",
     "source": "2dcd6560caf45801"
   },
   "FwDeltaIrBA": {
@@ -1347,6 +1275,502 @@
     "value": "0.8000",
     "source": "confirm_FORWARD.json"
   },
+  "BwRidgeCsIc": {
+    "value": "+0.0043",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeCsIcT": {
+    "value": "+0.19",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeAssetRtwoHm": {
+    "value": "+1.47",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeAssetCwPHm": {
+    "value": "0.0191",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeFactorRtwoHm": {
+    "value": "+1.31",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeFactorCwPHm": {
+    "value": "0.0190",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeFoneRtwoHm": {
+    "value": "+5.2",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeFoneRtwoZero": {
+    "value": "+7.3",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeFtwoRtwoHm": {
+    "value": "-15.4",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeFtwoRtwoZero": {
+    "value": "-15.0",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeFthreeRtwoHm": {
+    "value": "-12.0",
+    "source": "wp12_analysis.json"
+  },
+  "BwRidgeFthreeRtwoZero": {
+    "value": "-15.3",
+    "source": "wp12_analysis.json"
+  },
+  "BwNeffCorr": {
+    "value": "2.69",
+    "source": "wp12_analysis.json"
+  },
+  "BwBrAssetIndep": {
+    "value": "10.8",
+    "source": "wp12_analysis.json"
+  },
+  "BwBrFactorIndep": {
+    "value": "12.0",
+    "source": "wp12_analysis.json"
+  },
+  "BwBetaTimingVaA": {
+    "value": "+143.8",
+    "source": "wp12_analysis.json"
+  },
+  "BwBetaTimingIrA": {
+    "value": "+0.331",
+    "source": "wp12_analysis.json"
+  },
+  "BwAbsBetaA": {
+    "value": "0.218",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidGrossVaA": {
+    "value": "-16.1",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidNetVaA": {
+    "value": "-26.8",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidNetIrA": {
+    "value": "-0.043",
+    "source": "wp12_analysis.json"
+  },
+  "BwBetaTimingVaB": {
+    "value": "+22.3",
+    "source": "wp12_analysis.json"
+  },
+  "BwBetaTimingIrB": {
+    "value": "+0.293",
+    "source": "wp12_analysis.json"
+  },
+  "BwAbsBetaB": {
+    "value": "0.030",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidGrossVaB": {
+    "value": "+14.6",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidNetVaB": {
+    "value": "+5.8",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidNetIrB": {
+    "value": "+0.035",
+    "source": "wp12_analysis.json"
+  },
+  "BwBetaTimingVaD": {
+    "value": "+123.2",
+    "source": "wp12_analysis.json"
+  },
+  "BwBetaTimingIrD": {
+    "value": "+0.359",
+    "source": "wp12_analysis.json"
+  },
+  "BwAbsBetaD": {
+    "value": "0.169",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidGrossVaD": {
+    "value": "+123.9",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidNetVaD": {
+    "value": "+111.3",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidNetIrD": {
+    "value": "+0.223",
+    "source": "wp12_analysis.json"
+  },
+  "BwBetaTimingVaAStar": {
+    "value": "+118.0",
+    "source": "wp12_analysis.json"
+  },
+  "BwBetaTimingIrAStar": {
+    "value": "+0.230",
+    "source": "wp12_analysis.json"
+  },
+  "BwAbsBetaAStar": {
+    "value": "0.261",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidGrossVaAStar": {
+    "value": "+86.4",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidNetVaAStar": {
+    "value": "+68.8",
+    "source": "wp12_analysis.json"
+  },
+  "BwResidNetIrAStar": {
+    "value": "+0.089",
+    "source": "wp12_analysis.json"
+  },
+  "BwMatchCentZeroIrA": {
+    "value": "+0.387",
+    "source": "8fbd9ddcdde8d01f"
+  },
+  "BwMatchCentZeroIrB": {
+    "value": "+0.158",
+    "source": "b7d621ad61e4348f"
+  },
+  "BwMatchCentZeroDir": {
+    "value": "-0.229",
+    "source": "wp12_analysis.json"
+  },
+  "BwMatchCentZeroP": {
+    "value": "0.129",
+    "source": "wp12_analysis.json"
+  },
+  "BwMatchCentZeroPlMean": {
+    "value": "-0.128",
+    "source": "wp12_analysis.json"
+  },
+  "BwMatchCentZeroPlPct": {
+    "value": "32.1",
+    "source": "wp12_analysis.json"
+  },
+  "BwMatchCentZeroPlEmpP": {
+    "value": "0.681",
+    "source": "wp12_analysis.json"
+  },
+  "BwMatchCentOneDir": {
+    "value": "-0.148",
+    "source": "wp12_analysis.json"
+  },
+  "BwMatchUncOneDir": {
+    "value": "-0.006",
+    "source": "wp12_analysis.json"
+  },
+  "BwExPostFrozTurn": {
+    "value": "0.3078",
+    "source": "9f9ed26eb77b54d7"
+  },
+  "BwExPostFrozIrA": {
+    "value": "+0.169",
+    "source": "9f9ed26eb77b54d7"
+  },
+  "BwExPostFrozDir": {
+    "value": "-0.011",
+    "source": "wp12_analysis.json"
+  },
+  "BwExPostFrozP": {
+    "value": "0.917",
+    "source": "wp12_analysis.json"
+  },
+  "BwExPostFrozPlPct": {
+    "value": "29.9",
+    "source": "wp12_analysis.json"
+  },
+  "BwExPostFrozPlEmpP": {
+    "value": "0.703",
+    "source": "wp12_analysis.json"
+  },
+  "BwExPostCentTurn": {
+    "value": "0.3022",
+    "source": "fd4b5a1e41d18e56"
+  },
+  "BwExPostCentIrA": {
+    "value": "+0.328",
+    "source": "fd4b5a1e41d18e56"
+  },
+  "BwExPostCentDir": {
+    "value": "-0.170",
+    "source": "wp12_analysis.json"
+  },
+  "BwExPostCentPlMean": {
+    "value": "-0.091",
+    "source": "wp12_analysis.json"
+  },
+  "BwExPostCentPlPct": {
+    "value": "39.4",
+    "source": "wp12_analysis.json"
+  },
+  "BwExPostCentPlEmpP": {
+    "value": "0.609",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeCsIc": {
+    "value": "-0.0175",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeCsIcT": {
+    "value": "-0.33",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeAssetRtwoHm": {
+    "value": "-4.48",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeAssetCwPHm": {
+    "value": "0.6259",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeFactorRtwoHm": {
+    "value": "-3.42",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeFactorCwPHm": {
+    "value": "0.4513",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeFoneRtwoHm": {
+    "value": "-3.7",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeFoneRtwoZero": {
+    "value": "+5.2",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeFtwoRtwoHm": {
+    "value": "-6.3",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeFtwoRtwoZero": {
+    "value": "-21.5",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeFthreeRtwoHm": {
+    "value": "+2.0",
+    "source": "wp12_analysis.json"
+  },
+  "RtRidgeFthreeRtwoZero": {
+    "value": "+4.5",
+    "source": "wp12_analysis.json"
+  },
+  "RtNeffCorr": {
+    "value": "2.55",
+    "source": "wp12_analysis.json"
+  },
+  "RtBrAssetIndep": {
+    "value": "10.2",
+    "source": "wp12_analysis.json"
+  },
+  "RtBrFactorIndep": {
+    "value": "12.0",
+    "source": "wp12_analysis.json"
+  },
+  "RtBetaTimingVaA": {
+    "value": "-74.6",
+    "source": "wp12_analysis.json"
+  },
+  "RtBetaTimingIrA": {
+    "value": "-0.223",
+    "source": "wp12_analysis.json"
+  },
+  "RtAbsBetaA": {
+    "value": "0.135",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidGrossVaA": {
+    "value": "-104.5",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidNetVaA": {
+    "value": "-114.2",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidNetIrA": {
+    "value": "-0.344",
+    "source": "wp12_analysis.json"
+  },
+  "RtBetaTimingVaB": {
+    "value": "+8.7",
+    "source": "wp12_analysis.json"
+  },
+  "RtBetaTimingIrB": {
+    "value": "+0.151",
+    "source": "wp12_analysis.json"
+  },
+  "RtAbsBetaB": {
+    "value": "0.024",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidGrossVaB": {
+    "value": "+40.2",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidNetVaB": {
+    "value": "+35.0",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidNetIrB": {
+    "value": "+0.150",
+    "source": "wp12_analysis.json"
+  },
+  "RtBetaTimingVaD": {
+    "value": "+7.9",
+    "source": "wp12_analysis.json"
+  },
+  "RtBetaTimingIrD": {
+    "value": "+0.029",
+    "source": "wp12_analysis.json"
+  },
+  "RtAbsBetaD": {
+    "value": "0.077",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidGrossVaD": {
+    "value": "-110.0",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidNetVaD": {
+    "value": "-117.2",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidNetIrD": {
+    "value": "-0.343",
+    "source": "wp12_analysis.json"
+  },
+  "RtBetaTimingVaAStar": {
+    "value": "-66.2",
+    "source": "wp12_analysis.json"
+  },
+  "RtBetaTimingIrAStar": {
+    "value": "-0.186",
+    "source": "wp12_analysis.json"
+  },
+  "RtAbsBetaAStar": {
+    "value": "0.165",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidGrossVaAStar": {
+    "value": "-138.4",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidNetVaAStar": {
+    "value": "-153.6",
+    "source": "wp12_analysis.json"
+  },
+  "RtResidNetIrAStar": {
+    "value": "-0.344",
+    "source": "wp12_analysis.json"
+  },
+  "RtMatchCentZeroIrA": {
+    "value": "-0.135",
+    "source": "87f0ba55997f9c74"
+  },
+  "RtMatchCentZeroIrB": {
+    "value": "+0.187",
+    "source": "a157874d83a72923"
+  },
+  "RtMatchCentZeroDir": {
+    "value": "+0.322",
+    "source": "wp12_analysis.json"
+  },
+  "RtMatchCentZeroP": {
+    "value": "0.328",
+    "source": "wp12_analysis.json"
+  },
+  "RtMatchCentZeroPlMean": {
+    "value": "-0.033",
+    "source": "wp12_analysis.json"
+  },
+  "RtMatchCentZeroPlPct": {
+    "value": "89.5",
+    "source": "wp12_analysis.json"
+  },
+  "RtMatchCentZeroPlEmpP": {
+    "value": "0.121",
+    "source": "wp12_analysis.json"
+  },
+  "RtMatchCentOneDir": {
+    "value": "+0.032",
+    "source": "wp12_analysis.json"
+  },
+  "RtMatchUncOneDir": {
+    "value": "-0.003",
+    "source": "wp12_analysis.json"
+  },
+  "RtExPostFrozTurn": {
+    "value": "0.2215",
+    "source": "b24a77dedb9c05cf"
+  },
+  "RtExPostFrozIrA": {
+    "value": "-0.445",
+    "source": "b24a77dedb9c05cf"
+  },
+  "RtExPostFrozDir": {
+    "value": "+0.632",
+    "source": "wp12_analysis.json"
+  },
+  "RtExPostFrozP": {
+    "value": "0.113",
+    "source": "wp12_analysis.json"
+  },
+  "RtExPostFrozPlPct": {
+    "value": "70.2",
+    "source": "wp12_analysis.json"
+  },
+  "RtExPostFrozPlEmpP": {
+    "value": "0.310",
+    "source": "wp12_analysis.json"
+  },
+  "RtExPostCentTurn": {
+    "value": "0.2224",
+    "source": "f136635b254f1892"
+  },
+  "RtExPostCentIrA": {
+    "value": "-0.180",
+    "source": "f136635b254f1892"
+  },
+  "RtExPostCentDir": {
+    "value": "+0.367",
+    "source": "wp12_analysis.json"
+  },
+  "RtExPostCentPlMean": {
+    "value": "-0.057",
+    "source": "wp12_analysis.json"
+  },
+  "RtExPostCentPlPct": {
+    "value": "93.0",
+    "source": "wp12_analysis.json"
+  },
+  "RtExPostCentPlEmpP": {
+    "value": "0.086",
+    "source": "wp12_analysis.json"
+  },
+  "QtrPowerSd": {
+    "value": "0.185",
+    "source": "wp12_analysis.json"
+  },
+  "QtrPowerHigh": {
+    "value": "76.8",
+    "source": "wp12_analysis.json"
+  },
+  "QtrPowerHalf": {
+    "value": "32.4",
+    "source": "wp12_analysis.json"
+  },
+  "QtrPowerMde": {
+    "value": "+0.46",
+    "source": "wp12_analysis.json"
+  },
   "BwCostTwentyFiveDir": {
     "value": "-0.048",
     "source": "confirm_BACKWARD.json"
@@ -1365,6 +1789,10 @@
   },
   "RtExCrashDir": {
     "value": "+0.420",
+    "source": "confirm_RETEST.json"
+  },
+  "RtExCrashIrB": {
+    "value": "+0.092",
     "source": "confirm_RETEST.json"
   },
   "RtTopFiveShareB": {

@@ -1,6 +1,5 @@
 """Build ``results/v3/numbers_payload.json``, ``report_pub/numbers.tex``, and
-auto-generated zero-overflow LaTeX tables (``report_pub/tables_v3.tex``) from
-the V3 specification registry and confirmatory JSON outputs (WP2.5, WP6, WP8, WP10)."""
+auto-generated zero-overflow LaTeX tables for the WP12 JPM manuscript."""
 
 from __future__ import annotations
 
@@ -47,13 +46,14 @@ def main() -> None:
     fw = json.loads((V3_DIR / "confirm_FORWARD.json").read_text())
     rob = pd.read_csv(V3_DIR / "robustness_summary.csv")
     mult = json.loads((V3_DIR / "multiplicity_summary.json").read_text())
+    wp12 = json.loads((V3_DIR / "wp12_analysis.json").read_text())
+    bw12 = wp12["windows"]["BACKWARD"]
+    rt12 = wp12["windows"]["RETEST"]
 
-    # V2 snapshot verification (M1a, M1b, M1c)
     v2_t1 = pd.read_csv(V2_TAB / "pub_tab01_models_forecast.csv")
-    v2_t2 = pd.read_csv(V2_TAB / "pub_tab02_models_portfolio.csv")
+    v2_t3 = pd.read_csv(V2_TAB / "pub_tab03_economic_factors.csv")
     v2_t4 = pd.read_csv(V2_TAB / "pub_tab04_horizon_ladder.csv")
     v2_t5 = pd.read_csv(V2_TAB / "pub_tab05_robustness.csv")
-    v2_t3 = pd.read_csv(V2_TAB / "pub_tab03_economic_factors.csv")
     v2_diag = pd.read_csv(V2_TAB / "diag_transmission_summary.csv")
     v2_m7_tab04 = pd.read_csv(V2_TAB / "tab04_headline.csv")
 
@@ -77,12 +77,12 @@ def main() -> None:
     add("OrigLstmCiLo", _fmt(float(m7_row["ci_low"]), "+.2f"), "v2_snapshot/tab04_headline.csv")
     add("OrigLstmCiHi", _fmt(float(m7_row["ci_high"]), "+.2f"), "v2_snapshot/tab04_headline.csv")
 
-    # --- V2 snapshot facts (M1a-M1e, WP6.2) ---
+    # --- V2 snapshot facts ---
     v2_a_infl = v2_t1[v2_t1["target"] == "asset"]["se_inflation"]
     v2_f_infl = v2_t1[v2_t1["target"] == "factor"]["se_inflation"]
-    add("VtwoAssetSeInflMin", f"{v2_a_infl.min():.1f}", "v2_snapshot/pub_tab01_forecasts.csv")
-    add("VtwoAssetSeInflMax", f"{v2_a_infl.max():.1f}", "v2_snapshot/pub_tab01_forecasts.csv")
-    add("VtwoFactorSeInflMean", f"{v2_f_infl.mean():.2f}", "v2_snapshot/pub_tab01_forecasts.csv")
+    add("VtwoAssetSeInflMin", f"{v2_a_infl.min():.1f}", "v2_snapshot/pub_tab01_models_forecast.csv")
+    add("VtwoAssetSeInflMax", f"{v2_a_infl.max():.1f}", "v2_snapshot/pub_tab01_models_forecast.csv")
+    add("VtwoFactorSeInflMean", f"{v2_f_infl.mean():.2f}", "v2_snapshot/pub_tab01_models_forecast.csv")
     v2_ridge_m7 = v2_t4[v2_t4["spec"] == "ridge|h5_M7"].iloc[0]
     add("VtwoBaseVaA", f"{float(v2_ridge_m7['va_bps_A']):+.0f}", "v2_snapshot/pub_tab04_horizon_ladder.csv")
     add("VtwoBaseVaB", f"{float(v2_ridge_m7['va_bps_B']):+.0f}", "v2_snapshot/pub_tab04_horizon_ladder.csv")
@@ -127,7 +127,7 @@ def main() -> None:
     add("SelHFivePlTradesA", f"{wp82_h5['cells']['A']['pl_mean_trades']:.1f}", "wp8_2_h5_selection_placebo.json")
     add("SelHFivePlTradesB", f"{wp82_h5['cells']['B']['pl_mean_trades']:.1f}", "wp8_2_h5_selection_placebo.json")
 
-    # --- Helper to export window confirmatory metrics ---
+    # --- Confirmatory window metrics ---
     for prefix, wj, wlabel in (("Bw", bw, "confirm_BACKWARD.json"), ("Rt", rt, "confirm_RETEST.json"), ("Fw", fw, "confirm_FORWARD.json")):
         for tgt, tname in (("asset", "Asset"), ("factor", "Factor")):
             ft = wj["forecast_tests"][tgt]
@@ -150,7 +150,6 @@ def main() -> None:
             fl = wj["fundamental_law"][c]
             add(f"{prefix}PostIc{cname}", _fmt(fl["posterior_ic"], "+.3f"), sid)
             add(f"{prefix}Tc{cname}", _fmt(fl["transfer_coef"], "+.3f"), sid)
-            add(f"{prefix}Br{cname}", _fmt(fl["breadth_yr"], ".2f"), sid)
         for ck, cname in (("delta_ir_BA", "DeltaIrBA"), ("delta_ir_BAstar", "DeltaIrBAStar")):
             cb = wj["contrasts_bootstrap"][ck]
             add(f"{prefix}{cname}", _fmt(cb["delta_ir"], "+.3f"), wlabel)
@@ -166,16 +165,77 @@ def main() -> None:
                 add(f"{prefix}Pl{cname}EmpP", _fmt_p(pl["empirical_p"]), wlabel)
                 add(f"{prefix}PlNshifts", str(int(pl["n_draws"])), wlabel)
 
-    # BACKWARD extras: cost sensitivity, subperiods, crash, concentration
+    # --- WP12 New Macros (ranking IC, per-factor R2, historical-mean benchmark, beta-timing, breadth, matched centring, ex-post A*, power) ---
+    for prefix, w12 in (("Bw", bw12), ("Rt", rt12)):
+        rf = w12["forecasts_wp12"]["ridge"]
+        add(f"{prefix}RidgeCsIc", f"{rf['asset_cs_ic']['mean']:+.4f}", "wp12_analysis.json")
+        add(f"{prefix}RidgeCsIcT", f"{rf['asset_cs_ic']['t_stat']:+.2f}", "wp12_analysis.json")
+        add(f"{prefix}RidgeAssetRtwoHm", f"{rf['asset_r2_hm_pct']:+.2f}", "wp12_analysis.json")
+        add(f"{prefix}RidgeAssetCwPHm", _fmt_p(rf["asset_cw_p_hm"]), "wp12_analysis.json")
+        add(f"{prefix}RidgeFactorRtwoHm", f"{rf['factor_r2_hm_pct']:+.2f}", "wp12_analysis.json")
+        add(f"{prefix}RidgeFactorCwPHm", _fmt_p(rf["factor_cw_p_hm"]), "wp12_analysis.json")
+        for fcol in ("F1", "F2", "F3"):
+            fn = {"F1": "Fone", "F2": "Ftwo", "F3": "Fthree"}[fcol]
+            add(f"{prefix}Ridge{fn}RtwoHm", f"{rf['per_factor'][fcol]['r2_hm_pct']:+.1f}", "wp12_analysis.json")
+            add(f"{prefix}Ridge{fn}RtwoZero", f"{rf['per_factor'][fcol]['r2_zero_pct']:+.1f}", "wp12_analysis.json")
+        add(f"{prefix}NeffCorr", f"{w12['n_eff_corr']:.2f}", "wp12_analysis.json")
+        add(f"{prefix}BrAssetIndep", f"{w12['breadth_corrected']['A']['breadth_yr_corrected']:.1f}", "wp12_analysis.json")
+        add(f"{prefix}BrFactorIndep", f"{w12['breadth_corrected']['B']['breadth_yr_corrected']:.1f}", "wp12_analysis.json")
+        for c, cn in (("A", "A"), ("B", "B"), ("D", "D"), ("A_star", "AStar")):
+            bd = w12["beta_timing_decomposition"][c]
+            add(f"{prefix}BetaTimingVa{cn}", f"{bd['beta_timing_bps_yr']:+.1f}", "wp12_analysis.json")
+            add(f"{prefix}BetaTimingIr{cn}", f"{bd['beta_timing_ir']:+.3f}", "wp12_analysis.json")
+            add(f"{prefix}AbsBeta{cn}", f"{bd['mean_abs_active_beta']:.3f}", "wp12_analysis.json")
+            add(f"{prefix}ResidGrossVa{cn}", f"{bd['resid_gross_bps_yr']:+.1f}", "wp12_analysis.json")
+            add(f"{prefix}ResidNetVa{cn}", f"{bd['resid_net_bps_yr']:+.1f}", "wp12_analysis.json")
+            add(f"{prefix}ResidNetIr{cn}", f"{bd['resid_net_ir']:+.3f}", "wp12_analysis.json")
+        # Matched centring
+        mc0 = w12["matched_centring"]["both_centered_k0"]
+        mc1 = w12["matched_centring"]["both_centered_k1"]
+        mu1 = w12["matched_centring"]["both_uncentered_k1"]
+        add(f"{prefix}MatchCentZeroIrA", f"{mc0['cell_A']['ir_va']:+.3f}", mc0["cell_A"]["spec_id"])
+        add(f"{prefix}MatchCentZeroIrB", f"{mc0['cell_B']['ir_va']:+.3f}", mc0["cell_B"]["spec_id"])
+        add(f"{prefix}MatchCentZeroDir", f"{mc0['bootstrap_delta_ir']['delta_ir']:+.3f}", "wp12_analysis.json")
+        add(f"{prefix}MatchCentZeroP", f"{mc0['bootstrap_delta_ir']['p_value']:.3f}", "wp12_analysis.json")
+        add(f"{prefix}MatchCentZeroPlMean", f"{mc0['placebo_delta_ir_BA']['mean']:+.3f}", "wp12_analysis.json")
+        add(f"{prefix}MatchCentZeroPlPct", f"{mc0['placebo_delta_ir_BA']['percentile']:.1f}", "wp12_analysis.json")
+        add(f"{prefix}MatchCentZeroPlEmpP", f"{mc0['placebo_delta_ir_BA']['empirical_p']:.3f}", "wp12_analysis.json")
+        add(f"{prefix}MatchCentOneDir", f"{mc1['bootstrap_delta_ir']['delta_ir']:+.3f}", "wp12_analysis.json")
+        add(f"{prefix}MatchUncOneDir", f"{mu1['bootstrap_delta_ir']['delta_ir']:+.3f}", "wp12_analysis.json")
+        # Ex-post turnover-matched controls
+        epf = w12["expost_turnover_controls"]["frozen_A_flags"]
+        epc = w12["expost_turnover_controls"]["centered_A_flags"]
+        add(f"{prefix}ExPostFrozTurn", f"{epf['achieved_turnover']:.4f}", epf["cell_info"]["spec_id"])
+        add(f"{prefix}ExPostFrozIrA", f"{epf['cell_info']['ir_va']:+.3f}", epf["cell_info"]["spec_id"])
+        add(f"{prefix}ExPostFrozDir", f"{epf['bootstrap_delta_ir_BAep']['delta_ir']:+.3f}", "wp12_analysis.json")
+        add(f"{prefix}ExPostFrozP", f"{epf['bootstrap_delta_ir_BAep']['p_value']:.3f}", "wp12_analysis.json")
+        add(f"{prefix}ExPostFrozPlPct", f"{epf['placebo_delta_ir_BAep']['percentile']:.1f}", "wp12_analysis.json")
+        add(f"{prefix}ExPostFrozPlEmpP", f"{epf['placebo_delta_ir_BAep']['empirical_p']:.3f}", "wp12_analysis.json")
+        add(f"{prefix}ExPostCentTurn", f"{epc['achieved_turnover']:.4f}", epc["cell_info"]["spec_id"])
+        add(f"{prefix}ExPostCentIrA", f"{epc['cell_info']['ir_va']:+.3f}", epc["cell_info"]["spec_id"])
+        add(f"{prefix}ExPostCentDir", f"{epc['bootstrap_delta_ir_BAep']['delta_ir']:+.3f}", "wp12_analysis.json")
+        add(f"{prefix}ExPostCentPlMean", f"{epc['placebo_delta_ir_BAep']['mean']:+.3f}", "wp12_analysis.json")
+        add(f"{prefix}ExPostCentPlPct", f"{epc['placebo_delta_ir_BAep']['percentile']:.1f}", "wp12_analysis.json")
+        add(f"{prefix}ExPostCentPlEmpP", f"{epc['placebo_delta_ir_BAep']['empirical_p']:.3f}", "wp12_analysis.json")
+
+    # Quarterly exact power macros (WP12.6)
+    qp = wp12["quarterly_power"]
+    add("QtrPowerSd", f"{qp['placebo_sd']:.3f}", "wp12_analysis.json")
+    add("QtrPowerHigh", f"{100.0 * qp['power_at_0_44']:.1f}", "wp12_analysis.json")
+    add("QtrPowerHalf", f"{100.0 * qp['power_at_0_22']:.1f}", "wp12_analysis.json")
+    add("QtrPowerMde", f"{qp['min_detectable_effect_80pct']:+.2f}", "wp12_analysis.json")
+
+    # BACKWARD extras: cost sensitivity, crash, concentration
     add("BwCostTwentyFiveDir", f"{bw['cost_sensitivity']['25bp']['delta_ir_BA']:+.3f}", "confirm_BACKWARD.json")
     add("BwCostFiftyDir", f"{bw['cost_sensitivity']['50bp']['delta_ir_BA']:+.3f}", "confirm_BACKWARD.json")
     add("BwCostFiftyIrB", f"{bw['cost_sensitivity']['50bp']['ir_va_B']:+.3f}", "confirm_BACKWARD.json")
     add("BwExCrashDir", f"{bw['crash_analysis']['delta_ir_BA_ex_crash']:+.3f}", "confirm_BACKWARD.json")
     add("RtExCrashDir", f"{rt['crash_analysis']['delta_ir_BA_ex_crash']:+.3f}", "confirm_RETEST.json")
+    add("RtExCrashIrB", f"{rt['crash_analysis']['ir_va_B_ex_crash']:+.3f}", "confirm_RETEST.json")
     add("RtTopFiveShareB", f"{100.0 * rt['cells']['B']['concentration']['top_5pct_share']:.1f}", rt["cells"]["B"]["spec_id"])
     add("RtExTwentyTwentyIrB", f"{rt['cells']['B']['concentration']['ir_va_ex_2020']:+.3f}", rt["cells"]["B"]["spec_id"])
     add("BwTopFiveShareB", f"{100.0 * bw['cells']['B']['concentration']['top_5pct_share']:.1f}", bw["cells"]["B"]["spec_id"])
-    # 2020 COVID episode VA on RETEST and 1974 / 1987 episodes on BACKWARD
+
     covid_ep = [ep for ep in rt["crash_analysis"]["episodes_in_window"] if ep["start"].startswith("2020")][0]
     add("RtCovidVaA", f"{covid_ep['va_bps_by_cell']['A']:+.1f}", "confirm_RETEST.json")
     add("RtCovidVaB", f"{covid_ep['va_bps_by_cell']['B']:+.1f}", "confirm_RETEST.json")
@@ -186,7 +246,6 @@ def main() -> None:
     add("BwCrashEightySevenA", f"{ep87['va_bps_by_cell']['A']:+.1f}", "confirm_BACKWARD.json")
     add("BwCrashEightySevenB", f"{ep87['va_bps_by_cell']['B']:+.1f}", "confirm_BACKWARD.json")
 
-    # Individual BACKWARD robustness anchor macros
     rob_bw_idx = rob[rob["window"] == "BACKWARD"].set_index("variant")
     add("BwRobSbmDir", f"{rob_bw_idx.loc['sbm25_K3', 'delta_ir_BA']:+.3f}", rob_bw_idx.loc["sbm25_K3", "spec_id_B"])
     add("BwRobSbmP", f"{rob_bw_idx.loc['sbm25_K3', 'p_value']:.3f}", rob_bw_idx.loc["sbm25_K3", "spec_id_B"])
@@ -197,7 +256,6 @@ def main() -> None:
     add("BwRobUFourNineDir", f"{rob_bw_idx.loc['u49_K4', 'delta_ir_BA']:+.3f}", rob_bw_idx.loc["u49_K4", "spec_id_B"])
     add("BwRobUFourNineP", f"{rob_bw_idx.loc['u49_K4', 'p_value']:.3f}", rob_bw_idx.loc["u49_K4", "spec_id_B"])
 
-    # WP6 robustness shares
     for prefix, wname in (("Bw", "BACKWARD"), ("Rt", "RETEST")):
         sub = rob[rob["window"] == wname]
         add(f"{prefix}RobN", str(len(sub)), "robustness_summary.csv")
@@ -207,7 +265,6 @@ def main() -> None:
         add(f"{prefix}RobMinDir", f"{sub['delta_ir_BA'].min():+.3f}", "robustness_summary.csv")
         add(f"{prefix}RobMaxDir", f"{sub['delta_ir_BA'].max():+.3f}", "robustness_summary.csv")
 
-    # WP7 multiplicity & VA-DSR
     v2m = mult["v2_exploratory_family"]
     add("VtwoMultNSpecs", str(int(v2m["n_specs_evaluated"])), "multiplicity_summary.json")
     add("VtwoMultRawSig", str(int(v2m["raw_n_sig_5pct"])), "multiplicity_summary.json")
@@ -220,74 +277,75 @@ def main() -> None:
     add("BwDsrN", str(int(dsr_bw["backward_all_cells__cell_B"]["n_trials"])), "multiplicity_summary.json")
     add("BwDsrFullN", str(int(dsr_bw["full_v3_registry_live__cell_B"]["n_trials"])), "multiplicity_summary.json")
 
-    # Save payload and run make_numbers.py
     (V3_DIR / "numbers_payload.json").write_text(json.dumps(p, indent=2))
     macros = collect_macros_from_v3(V3_DIR)
     write_numbers_tex(macros, REP_DIR / "numbers.tex")
     print(f"Wrote {len(macros)} macros -> {REP_DIR / 'numbers.tex'}")
 
     # =========================================================================
-    # Auto-generate compact, zero-overflow LaTeX tables (tables_v3.tex)
-    # Every portfolio cell row is validated through build_single_spec_row!
+    # Auto-generate compact, zero-overflow LaTeX tables
     # =========================================================================
-    def _esc(s: str) -> str:
-        return s.replace("_", "\\_")
-
-    # Table 1: Forecast skill (H0-F) across BACKWARD and RETEST (primary + secondary)
     model_names = {
         "ridge": "Ridge (primary)",
         "lstm": "LSTM (3 seeds)",
-        "patch_itransformer": "PatchTST/iTrans.",
+        "patch_itransformer": "PatchTST--iTrans.",
         "sys1_dist": "System-One 7-Bin",
         "df_bl": "DF-BL",
         "ts_jepa": "TS-JEPA$^{\\dagger}$",
         "chronos_bolt_small": "Chronos-Bolt$^{\\dagger}$",
     }
+
+    # Table 1: Forecast tests against BOTH zero and causal historical mean + cross-sectional asset IC
     t1_lines = [
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Quarterly ($h=63$) forecast-level accuracy and date-clustered Clark--West tests (H0-F) on the pre-sample \\textsc{BACKWARD} window (1965--1999, 139 quarters) and exploratory \\textsc{RETEST} window (2010--2024, 59 quarters). All models refit quarterly on a fixed 9-year rolling window. $^{\\dagger}$TS-JEPA (pre-2000 pretraining) and Chronos-Bolt (undocumented corpus) carry no weight in \\textsc{BACKWARD} claims.}",
+        "\\caption{Quarterly ($h=63$) out-of-sample forecast accuracy against both the pre-registered zero benchmark ($R^2_0$, $p_0$) and a causal expanding historical-mean benchmark ($R^2_{\\text{HM}}$, $p_{\\text{HM}}$, \\citealp{WelchGoyal2008}), alongside mean per-quarter cross-sectional IC across the 30 industries ($\\text{IC}_{\\text{CS}}$). All $p$-values are one-sided date-clustered Clark--West statistics. $^{\\dagger}$TS-JEPA and Chronos-Bolt carry no weight in \\textsc{BACKWARD} claims.}",
         "\\label{tab:forecasts}",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3.5pt}",
-        "\\begin{tabular}{@{}l rrrr rrrr@{}}",
+        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\begin{tabular}{@{}l rrrrr rrr@{}}",
         "\\toprule",
-        " & \\multicolumn{4}{c}{\\textsc{BACKWARD} (1965--1999)} & \\multicolumn{4}{c}{\\textsc{RETEST} (2010--2024)} \\\\",
-        "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}",
-        "Forecaster & $R^2_A$ (\\%) & $p_{\\text{CW},A}$ & $R^2_F$ (\\%) & $p_{\\text{CW},F}$ & $R^2_A$ (\\%) & $p_{\\text{CW},A}$ & $R^2_F$ (\\%) & $p_{\\text{CW},F}$ \\\\",
+        " & \\multicolumn{5}{c}{Asset targets (30 industries)} & \\multicolumn{3}{c}{Factor targets ($K=3$)} \\\\",
+        "\\cmidrule(lr){2-6}\\cmidrule(lr){7-9}",
+        "Forecaster & $R^2_0$ (\\%) & $p_0$ & $R^2_{\\text{HM}}$ (\\%) & $p_{\\text{HM}}$ & $\\text{IC}_{\\text{CS}}$ ($t$) & $R^2_0$ (\\%) & $R^2_{\\text{HM}}$ (\\%) & $p_{\\text{HM}}$ \\\\",
         "\\midrule",
+        "\\multicolumn{9}{@{}l}{\\textit{Panel A: \\textsc{BACKWARD} (1965--1999, 139 quarters, confirmatory)}} \\\\",
     ]
-    for m in ("ridge", "lstm", "patch_itransformer", "sys1_dist", "df_bl", "ts_jepa", "chronos_bolt_small"):
-        if m == "ridge":
-            ba, bf = bw["forecast_tests"]["asset"], bw["forecast_tests"]["factor"]
-            ra, rf = rt["forecast_tests"]["asset"], rt["forecast_tests"]["factor"]
-        else:
-            ba, bf = bw["secondary_forecasters"][m]["forecast"]["asset"], bw["secondary_forecasters"][m]["forecast"]["factor"]
-            ra, rf = rt["secondary_forecasters"][m]["forecast"]["asset"], rt["secondary_forecasters"][m]["forecast"]["factor"]
-        t1_lines.append(
-            f"{model_names[m]} & {ba['oos_r2_pct']:+.2f} & {_fmt_p(ba['cw_p_clustered'])} & "
-            f"{bf['oos_r2_pct']:+.2f} & {_fmt_p(bf['cw_p_clustered'])} & "
-            f"{ra['oos_r2_pct']:+.2f} & {_fmt_p(ra['cw_p_clustered'])} & "
-            f"{rf['oos_r2_pct']:+.2f} & {_fmt_p(rf['cw_p_clustered'])} \\\\"
-        )
+    for w_idx, (wobj, w12obj) in enumerate(((bw, bw12), (rt, rt12))):
+        if w_idx == 1:
+            t1_lines += [
+                "\\midrule",
+                "\\multicolumn{9}{@{}l}{\\textit{Panel B: \\textsc{RETEST} (2010--2024, 59 quarters, exploratory re-test)}} \\\\",
+            ]
+        for m in ("ridge", "lstm", "patch_itransformer", "sys1_dist", "df_bl", "ts_jepa", "chronos_bolt_small"):
+            fa_z = wobj["forecast_tests"]["asset"] if m == "ridge" else wobj["secondary_forecasters"][m]["forecast"]["asset"]
+            ff_z = wobj["forecast_tests"]["factor"] if m == "ridge" else wobj["secondary_forecasters"][m]["forecast"]["factor"]
+            fw12 = w12obj["forecasts_wp12"][m]
+            cs = fw12["asset_cs_ic"]
+            t1_lines.append(
+                f"{model_names[m]} & {fa_z['oos_r2_pct']:+.2f} & {_fmt_p(fa_z['cw_p_clustered'])} & "
+                f"{fw12['asset_r2_hm_pct']:+.2f} & {_fmt_p(fw12['asset_cw_p_hm'])} & "
+                f"{cs['mean']:+.3f} ({cs['t_stat']:+.2f}) & "
+                f"{ff_z['oos_r2_pct']:+.2f} & {fw12['factor_r2_hm_pct']:+.2f} & {_fmt_p(fw12['factor_cw_p_hm'])} \\\\"
+            )
     t1_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
 
-    # Table 2: Confirmatory portfolio results (BACKWARD & RETEST), single-spec_id verified
+    # Table 2: Confirmatory portfolio results (single-spec_id verified)
     cell_labels = {
         "A": "Cell A (asset views)",
         "B": "Cell B (factor views)",
         "C": "Cell C (asset $\\to$ factor)",
         "D": "Cell D (factor $\\to$ asset)",
-        "A_star": "Control $A^*$ (turnover-matched)",
-        "A_dof": "Control $A_{\\text{DoF}}$ (DoF-matched)",
+        "A_star": "Control $A^*$ (ex-ante turn.)",
+        "A_dof": "Control $A_{\\text{DoF}}$ (ex-ante DoF)",
     }
     t2_lines = [
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Confirmatory portfolio value added (VA, net of 10 bp one-way costs) relative to each cell's neutral control under the frozen quarterly Ridge pipeline. Every row draws all columns from a single specification identifier in the registry. Stationary-bootstrap 95\\% CIs use 10,000 resamples with Politis--White block length.}",
+        "\\caption{Confirmatory portfolio value added (VA, net of 10 bp one-way costs) relative to each cell's neutral control under the frozen quarterly Ridge pipeline. Every row draws all columns from a single specification identifier in the registry. Ex-ante controls $A^*$ and $A_{\\text{DoF}}$ use $\\Omega$ scales frozen on 2000--2009; ex-post turnover-matched controls appear in Table~\\ref{tab:matched}.}",
         "\\label{tab:portfolio}",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3.2pt}",
+        "\\setlength{\\tabcolsep}{3.0pt}",
         "\\begin{tabular}{@{}l rrrrr rrrrr@{}}",
         "\\toprule",
         " & \\multicolumn{5}{c}{\\textsc{BACKWARD} (1965--1999, 139 qtrs)} & \\multicolumn{5}{c}{\\textsc{RETEST} (2010--2024, 59 qtrs)} \\\\",
@@ -316,36 +374,128 @@ def main() -> None:
         "\\end{table}",
     ]
 
-    # Table 3: Fundamental-law transmission decomposition (WP8.1)
+    # Table 2b: Clean journal-formatted pre-registered decision table (replaces raw script printout)
+    t2b_lines = [
+        "\\begin{table}[t]",
+        "\\centering",
+        "\\caption{Pre-registered confirmatory decision scorecard on \\textsc{BACKWARD} (1965--1999, frozen quarterly Ridge pipeline, SHA-256 \\texttt{\\FreezeShaShort}\\ldots). Raw automated script output is archived in the replication repository.}",
+        "\\label{tab:verdict}",
+        "\\scriptsize",
+        "\\setlength{\\tabcolsep}{4.0pt}",
+        "\\begin{tabular}{@{}ll r r l@{}}",
+        "\\toprule",
+        "Test & Pre-registered decision criterion & Observed & Threshold & Result \\\\",
+        "\\midrule",
+        f"H0-F (forecast skill) & Date-clustered CW $p < 0.05$ (asset \\& factor) & $p={bw['forecast_tests']['asset']['cw_p_clustered']:.4f},\\ {bw['forecast_tests']['factor']['cw_p_clustered']:.4f}$ & $p < 0.05$ & Pass \\\\",
+        f"H1 (primary contrast) & $\\Delta\\mathrm{{IR}}(\\mathrm{{B}}-\\mathrm{{A}}) >$ placebo 95th pct (137 shifts) & ${bw['placebo']['delta_ir_BA']['observed']:+.3f}$ (pct {bw['placebo']['delta_ir_BA']['percentile']:.1f}\\%) & ${bw['placebo']['delta_ir_BA']['p95']:+.3f}$ & Fail \\\\",
+        f"H1-C (matched control) & $\\Delta\\mathrm{{IR}}(\\mathrm{{B}}-A^*) >$ placebo 95th pct (137 shifts) & ${bw['placebo']['delta_ir_BAstar']['observed']:+.3f}$ (pct {bw['placebo']['delta_ir_BAstar']['percentile']:.1f}\\%) & ${bw['placebo']['delta_ir_BAstar']['p95']:+.3f}$ & Fail \\\\",
+        f"H1b (Cell A timing) & Cell A $\\mathrm{{IR}}(\\mathrm{{VA}}) >$ placebo 95th pct & ${bw['placebo']['ir_va_A']['observed']:+.3f}$ ($p_{{\\text{{emp}}}}={bw['placebo']['ir_va_A']['empirical_p']:.3f}$) & ${bw['placebo']['ir_va_A']['p95']:+.3f}$ & Fail \\\\",
+        f"H1b (Cell B timing) & Cell B $\\mathrm{{IR}}(\\mathrm{{VA}}) >$ placebo 95th pct & ${bw['placebo']['ir_va_B']['observed']:+.3f}$ ($p_{{\\text{{emp}}}}={bw['placebo']['ir_va_B']['empirical_p']:.3f}$) & ${bw['placebo']['ir_va_B']['p95']:+.3f}$ & Fail \\\\",
+        f"Sub-period check & $\\Delta\\mathrm{{IR}} >$ placebo mean in $\\ge 2$ of 3 eras & 1 of 3 eras & $\\ge 2$ of 3 & Fail \\\\",
+        f"Leave-one-year-out & Minimum annual $\\Delta\\mathrm{{IR}} >$ placebo median & $-0.066$ & ${bw['placebo']['delta_ir_BA']['p50']:+.3f}$ & Fail \\\\",
+        f"Ex-crash check & $\\Delta\\mathrm{{IR}}(\\mathrm{{B}}-\\mathrm{{A}}) > 0$ excluding crash windows & ${bw['crash_analysis']['delta_ir_BA_ex_crash']:+.3f}$ & $> 0.000$ & Pass \\\\",
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\end{table}",
+    ]
+
+    # Table 3: Corrected Fundamental-Law Breadth + Beta-Timing VA Decomposition (WP12.1 & WP12.2)
     t3_lines = [
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Fundamental-law transmission decomposition on \\textsc{BACKWARD} (1965--1999) and \\textsc{RETEST} (2010--2024): forecast information coefficient (IC), 30-asset posterior tilt IC, Clarke--de Silva--Thorley transfer coefficient (TC), annualised effective breadth ($\\text{BR} = \\text{DoF}\\times 4$), predicted $\\mathrm{IR} = \\mathrm{TC}\\cdot\\mathrm{IC}_{\\text{post}}\\cdot\\sqrt{\\mathrm{BR}}$, and realised gross and net IR(VA).}",
+        "\\caption{Corrected fundamental-law and beta-timing decomposition on \\textsc{BACKWARD} (1965--1999) and \\textsc{RETEST} (2010--2024). Annualised breadth equals independent views $\\times 4$ ($K\\times 4 = 12.0$ for factor views; average 30-industry correlation effective rank $N_{\\text{eff}}\\times 4 = 10.8$ on \\textsc{BACKWARD} and $10.2$ on \\textsc{RETEST} for asset views). Posterior effective degrees of freedom (DoF) are reported separately as Bayesian shrinkage intensity. Realised VA is split into market beta timing ($\\Delta\\beta_t \\cdot r_{\\text{mkt},t+1}$) and beta-neutral cross-sectional residual VA.}",
         "\\label{tab:fundlaw}",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3.5pt}",
-        "\\begin{tabular}{@{}l rrrrrrr@{}}",
+        "\\setlength{\\tabcolsep}{2.8pt}",
+        "\\begin{tabular}{@{}l rrrrr rrrr@{}}",
         "\\toprule",
-        "Window / Cell & Fcst IC & Post. IC & TC & BR (/yr) & Pred. IR & Gross IR & Net IR \\\\",
+        "Cell & Post. IC & TC & BR (/yr) & DoF & $|\\Delta\\beta|$ & $\\text{VA}_{\\beta}$ (bp/y) & $\\text{IR}_{\\beta}$ & $\\text{VA}_{\\text{res,net}}$ & $\\text{IR}_{\\text{res,net}}$ \\\\",
         "\\midrule",
-        "\\multicolumn{8}{@{}l}{\\textit{Panel A: \\textsc{BACKWARD} (1965--1999, confirmatory)}} \\\\",
+        "\\multicolumn{10}{@{}l}{\\textit{Panel A: \\textsc{BACKWARD} (1965--1999, confirmatory)}} \\\\",
     ]
-    for wkey, wobj, header in (
-        ("BACKWARD", bw, None),
-        ("RETEST", rt, "\\midrule\n\\multicolumn{8}{@{}l}{\\textit{Panel B: \\textsc{RETEST} (2010--2024, exploratory re-test)}} \\\\"),
-    ):
-        if header:
-            t3_lines.append(header)
+    for w_idx, (wobj, w12obj) in enumerate(((bw, bw12), (rt, rt12))):
+        if w_idx == 1:
+            t3_lines += [
+                "\\midrule",
+                "\\multicolumn{10}{@{}l}{\\textit{Panel B: \\textsc{RETEST} (2010--2024, exploratory re-test)}} \\\\",
+            ]
         for c in ("A", "B", "C", "D", "A_star", "A_dof"):
             fl = wobj["fundamental_law"][c]
+            bc = w12obj["breadth_corrected"][c]
+            bd = w12obj["beta_timing_decomposition"][c]
             t3_lines.append(
-                f"{cell_labels[c]} & {fl['forecast_ic']:+.3f} & {fl['posterior_ic']:+.3f} & "
-                f"{fl['transfer_coef']:+.3f} & {fl['breadth_yr']:.2f} & {fl['predicted_ir']:+.3f} & "
-                f"{fl['realised_gross_ir']:+.3f} & {fl['realised_net_ir']:+.3f} \\\\"
+                f"{cell_labels[c]} & {fl['posterior_ic']:+.3f} & {fl['transfer_coef']:+.3f} & "
+                f"{bc['breadth_yr_corrected']:.1f} & {bc['eff_dof_shrinkage']:.3f} & "
+                f"{bd['mean_abs_active_beta']:.3f} & {bd['beta_timing_bps_yr']:+.1f} & "
+                f"{bd['beta_timing_ir']:+.3f} & {bd['resid_net_bps_yr']:+.1f} & {bd['resid_net_ir']:+.3f} \\\\"
             )
     t3_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
 
-    # Table 4 (Appendix): Full 38-row WP6 Robustness Table (BACKWARD + RETEST side by side!)
+    # Table 4 (Main text): Matched-centring & Ex-post turnover-matched controls (WP12.4 & WP12.5)
+    t4_mc_lines = [
+        "\\begin{table}[t]",
+        "\\centering",
+        "\\caption{Exploratory post-freeze matched-centring and ex-post turnover-matched comparisons on \\textsc{BACKWARD} (1965--1999) and \\textsc{RETEST} (2010--2024). Matching centring removes the $+0.412$ zero-skill placebo head start on \\textsc{RETEST}, and matching Cell A's turnover ex post confirms that factor views do not outperform asset views in either window.}",
+        "\\label{tab:matched}",
+        "\\scriptsize",
+        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\begin{tabular}{@{}l rrr rrr r@{}}",
+        "\\toprule",
+        "Comparison & Turn.$_A$ & Turn.$_B$ & $\\mathrm{IR}_A$ & $\\mathrm{IR}_B$ & $\\Delta\\mathrm{IR}$ ($p_{\\text{boot}}$) & Pl. mean & Pl. pct ($p_{\\text{emp}}$) \\\\",
+        "\\midrule",
+        "\\multicolumn{8}{@{}l}{\\textit{Panel A: \\textsc{BACKWARD} (1965--1999, 137 circular shifts)}} \\\\",
+    ]
+    for w_idx, w12obj in enumerate((bw12, rt12)):
+        if w_idx == 1:
+            t4_mc_lines += [
+                "\\midrule",
+                "\\multicolumn{8}{@{}l}{\\textit{Panel B: \\textsc{RETEST} (2010--2024, 57 circular shifts)}} \\\\",
+            ]
+        mc = w12obj["matched_centring"]
+        ep = w12obj["expost_turnover_controls"]
+        b_ref_ir = mc["both_centered_k0"]["cell_B"]["ir_va"]
+        b_ref_turn = mc["both_centered_k0"]["cell_B"]["mean_turnover"]
+        rows_mc = [
+            ("Both centered ($\\kappa=0$, slope shrink)", mc["both_centered_k0"]["cell_A"]["mean_turnover"],
+             mc["both_centered_k0"]["cell_B"]["mean_turnover"], mc["both_centered_k0"]["cell_A"]["ir_va"],
+             mc["both_centered_k0"]["cell_B"]["ir_va"], mc["both_centered_k0"]["bootstrap_delta_ir"]["delta_ir"],
+             mc["both_centered_k0"]["bootstrap_delta_ir"]["p_value"],
+             mc["both_centered_k0"]["placebo_delta_ir_BA"]["mean"],
+             mc["both_centered_k0"]["placebo_delta_ir_BA"]["percentile"],
+             mc["both_centered_k0"]["placebo_delta_ir_BA"]["empirical_p"]),
+            ("Both centered ($\\kappa=1.0c$)", mc["both_centered_k1"]["cell_A"]["mean_turnover"],
+             mc["both_centered_k1"]["cell_B"]["mean_turnover"], mc["both_centered_k1"]["cell_A"]["ir_va"],
+             mc["both_centered_k1"]["cell_B"]["ir_va"], mc["both_centered_k1"]["bootstrap_delta_ir"]["delta_ir"],
+             mc["both_centered_k1"]["bootstrap_delta_ir"]["p_value"], None, None, None),
+            ("Both uncentered ($\\kappa=1.0c$)", mc["both_uncentered_k1"]["cell_A"]["mean_turnover"],
+             mc["both_uncentered_k1"]["cell_B"]["mean_turnover"], mc["both_uncentered_k1"]["cell_A"]["ir_va"],
+             mc["both_uncentered_k1"]["cell_B"]["ir_va"], mc["both_uncentered_k1"]["bootstrap_delta_ir"]["delta_ir"],
+             mc["both_uncentered_k1"]["bootstrap_delta_ir"]["p_value"], None, None, None),
+            ("Ex-post $A^*_{\\text{ex-post}}$ (frozen A flags)", ep["frozen_A_flags"]["achieved_turnover"],
+             b_ref_turn, ep["frozen_A_flags"]["cell_info"]["ir_va"], b_ref_ir,
+             ep["frozen_A_flags"]["bootstrap_delta_ir_BAep"]["delta_ir"],
+             ep["frozen_A_flags"]["bootstrap_delta_ir_BAep"]["p_value"],
+             ep["frozen_A_flags"]["placebo_delta_ir_BAep"]["mean"],
+             ep["frozen_A_flags"]["placebo_delta_ir_BAep"]["percentile"],
+             ep["frozen_A_flags"]["placebo_delta_ir_BAep"]["empirical_p"]),
+            ("Ex-post $A^*_{\\text{ex-post}}$ (centered A flags)", ep["centered_A_flags"]["achieved_turnover"],
+             b_ref_turn, ep["centered_A_flags"]["cell_info"]["ir_va"], b_ref_ir,
+             ep["centered_A_flags"]["bootstrap_delta_ir_BAep"]["delta_ir"],
+             ep["centered_A_flags"]["bootstrap_delta_ir_BAep"]["p_value"],
+             ep["centered_A_flags"]["placebo_delta_ir_BAep"]["mean"],
+             ep["centered_A_flags"]["placebo_delta_ir_BAep"]["percentile"],
+             ep["centered_A_flags"]["placebo_delta_ir_BAep"]["empirical_p"]),
+        ]
+        for lbl, ta, tb, ira, irb, dirv, pv, plm, plpct, plemp in rows_mc:
+            plm_s = f"{plm:+.3f}" if plm is not None else "--"
+            plp_s = f"{plpct:.1f}\\% ({plemp:.3f})" if plpct is not None else "--"
+            t4_mc_lines.append(
+                f"{lbl} & {ta:.3f} & {tb:.3f} & {ira:+.3f} & {irb:+.3f} & "
+                f"{dirv:+.3f} ({pv:.3f}) & {plm_s} & {plp_s} \\\\"
+            )
+    t4_mc_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+
+    # Appendix Table A.1: Full 38-row WP6 Robustness Table
     pretty_var = {
         "horizon_h5": "Weekly ($h=5$)",
         "horizon_h21": "Monthly ($h=21$)",
@@ -369,8 +519,8 @@ def main() -> None:
     }
     rob_bw = rob[rob["window"] == "BACKWARD"].set_index("variant")
     rob_rt = rob[rob["window"] == "RETEST"].set_index("variant")
-    t4_lines = [
-        "\\begin{table}[t]",
+    t_rob_lines = [
+        "\\begin{table}[htbp]",
         "\\centering",
         "\\caption{Full robustness sweep across all 19 specification variants under the frozen pipeline on \\textsc{BACKWARD} (1965--1999; 49 industries from July 1969) and \\textsc{RETEST} (2010--2024). All $p$-values use 10,000 stationary-bootstrap resamples matching the 95\\% percentile CIs.}",
         "\\label{tab:robustness}",
@@ -386,15 +536,15 @@ def main() -> None:
     for v in pretty_var:
         rb = rob_bw.loc[v]
         rr = rob_rt.loc[v]
-        t4_lines.append(
+        t_rob_lines.append(
             f"{pretty_var[v]} & {rb['ir_va_A']:+.3f} & {rb['ir_va_B']:+.3f} & {rb['delta_ir_BA']:+.3f} & {rb['p_value']:.3f} & "
             f"{rr['ir_va_A']:+.3f} & {rr['ir_va_B']:+.3f} & {rr['delta_ir_BA']:+.3f} & {rr['p_value']:.3f} \\\\"
         )
-    t4_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    t_rob_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
 
-    # Table 5 (Appendix): Crash-window episodes (WP8.3)
-    t5_lines = [
-        "\\begin{table}[t]",
+    # Appendix Table A.2: Crash-window episodes
+    t_cr_lines = [
+        "\\begin{table}[htbp]",
         "\\centering",
         "\\caption{Cumulative value added (bps) across rule-defined market crash and 26-week post-trough rebound episodes (value-weighted market drawdown $\\le -20\\%$ from 52-week high) in \\textsc{BACKWARD} and \\textsc{RETEST}.}",
         "\\label{tab:crashes}",
@@ -407,25 +557,27 @@ def main() -> None:
     ]
     for wlbl, wobj in (("BACKWARD", bw), ("RETEST", rt)):
         for ep in wobj["crash_analysis"]["episodes_in_window"]:
-            t5_lines.append(
+            t_cr_lines.append(
                 f"\\textsc{{{wlbl}}} & {ep['start'][:7]}--{ep['end'][:7]} & {ep['trough']} & "
                 f"{100.0*ep['min_drawdown']:.1f}\\% & {ep['n_periods']} & "
                 f"{ep['va_bps_by_cell']['A']:+.1f} & {ep['va_bps_by_cell']['B']:+.1f} & {ep['va_bps_by_cell']['D']:+.1f} \\\\"
             )
-    t5_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    t_cr_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
 
     for fname, lines in (
         ("tab1_forecasts.tex", t1_lines),
         ("tab2_portfolio.tex", t2_lines),
+        ("tab2b_verdict.tex", t2b_lines),
         ("tab3_fundlaw.tex", t3_lines),
-        ("tab4_robustness.tex", t4_lines),
-        ("tab5_crashes.tex", t5_lines),
+        ("tab4_matched.tex", t4_mc_lines),
+        ("tab5_robustness.tex", t_rob_lines),
+        ("tab6_crashes.tex", t_cr_lines),
     ):
         (REP_DIR / fname).write_text(
             "% Auto-generated by build_v3_manuscript_inputs.py -- DO NOT EDIT BY HAND.\n"
             + "\n".join(lines) + "\n"
         )
-    print(f"Wrote 5 auto-generated table files -> {REP_DIR}/tab1..tab5_*.tex")
+    print(f"Wrote 7 auto-generated JPM tables -> {REP_DIR}/tab1..tab6_*.tex")
 
 
 if __name__ == "__main__":

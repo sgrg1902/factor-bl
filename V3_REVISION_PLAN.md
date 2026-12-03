@@ -511,3 +511,19 @@ Verify each entry against Crossref before citing it, and download the open-acces
   - Glasserman and Lin (2023, arXiv 2309.17322).
   - Sarkar and Vafa (2024, SSRN).
   - Lopez-Lira, Tang and Zhu (2025, arXiv 2504.14765).
+
+---
+
+## WP12. Post-review exploratory diagnosis and Journal of Portfolio Management revision (added 2026-12-03)
+
+All WP12 empirical runs are exploratory post-freeze analyses; `config/v3_freeze.yaml` (SHA-256 `06479df17f30...`) remains untouched, and every new backtest is logged to `results/v3/spec_registry.csv` + `results/v3/va/`. Target venue selected by the owner: **The Journal of Portfolio Management** (full-length ~4,500-word manuscript).
+
+1. **Market-timing vs. cross-sectional ranking diagnosis (WP12.1):** Compute per-date cross-sectional asset IC across the 30 industries, per-factor $R^2$ (F1 market vs. F2 and F3 against zero and causal historical mean), and decompose realised portfolio VA into beta-timing vs. beta-neutral cross-sectional residual components. Rebuild Abstract, Section 6, and Conclusion around why fully invested portfolios cannot monetise common market-level shifts except through minor beta tilts.
+2. **Fundamental-law breadth fix (WP12.2):** Define annualised breadth via independent views $\times 4$ ($K \times 4 = 12$ for factor views; average effective correlation rank $N_{\text{eff}} \times 4$ for asset views), and report posterior effective degrees of freedom separately as shrinkage intensity.
+3. **Historical-mean forecast benchmark (WP12.3):** Retain the pre-registered zero benchmark and add causal expanding historical-mean $R^2$ and date-clustered Clark–West $p$-values (Welch and Goyal 2008; Campbell and Thompson 2008). Report Ridge's negative 2010–2024 asset $R^2$ explicitly and reword claims for negative-$R^2$ models.
+4. **Matched-centring robustness (WP12.4):** Run matched-pipeline pairs on `BACKWARD` and `RETEST` where Cells A and B share identical centring (`both centered` and `both uncentered`), including circular-shift placebos for the matched-centered pair, and document the non-placebo-benchmarked tuning objective in Limitations.
+5. **Ex-post turnover-matched control (WP12.5):** Bisect ex-post turnover-matched $A^*_{\text{ex-post}}$ separately on `BACKWARD` and `RETEST` (matching Cell B's realised turnover within 1.5%), evaluate via stationary bootstrap and circular-shift placebo, and qualify ex-ante $A^*$ vs. ex-post $A^*_{\text{ex-post}}$.
+6. **JPM full-length manuscript & integrity/layout fixes (WP12.6):**
+   - Reformat for *The Journal of Portfolio Management* (~4,500 words, Key Takeaways, Abstract, full sections, Appendix) with clean PDF metadata (`pdftitle`, `pdfauthor`), zero Type 3 fonts, zero overfull boxes, zero BibTeX warnings, `\clearpage` before Appendix, and non-overlapping Figure 2 ticks.
+   - Replace inaccurate AI disclosure with an accurate, transparent statement reflecting AI agent assistance in coding, running experiments, generating tables/macros, and drafting text under human design, verification, and responsibility.
+   - Apply all editorial fixes: remove "cryptographically froze" (note Zenodo snapshot at submission), replace raw verdict printout with a clean summary table, fix `16 flag combinations` arithmetic, recompute power using actual quarterly placebo SD (`0.185`), frame date-clustering as standard practice (Petersen 2009), remove hype words (`immutable`, `indispensable`, `proves essential`, `critical`, `cleanly`, `clean null`), confirm calendar-2020 definition of `−0.110`, expand Cheung (2013) & Kolm–Ritter (2021) discussion, and include corresponding-author contact cleanly.

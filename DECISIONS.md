@@ -43,5 +43,11 @@
   * **Robustness:** ROB1 FAIL (1/3 sub-periods > placebo mean), ROB2 FAIL (LOYO min `−0.066` vs placebo median `+0.078`), ROB3 PASS (ex-crash `ΔIR = +0.079`).
   * **Outcome:** **GAMMA** (*"Forecast skill that does not pay: where Black–Litterman portfolios lose the value of machine-learning views"*). Target Elsevier journal: *Finance Research Letters*.
 
+## ADR-007: WP12 Post-Review Revision & Target Venue Change to JPM (2026-12-03)
+* Following independent post-WP11 audit, the owner elected to keep full manuscript length (~4,500 words) and reformat for ***The Journal of Portfolio Management*** (JPM) rather than cutting to a <2,500-word *Finance Research Letters* letter.
+* `config/v3_freeze.yaml` (SHA-256 `06479df17f30...`) remains completely untouched. All WP12 runs (cross-sectional IC, per-factor $R^2$, Welch–Goyal historical-mean benchmark, VA beta-timing decomposition, corrected independent-view breadth, matched-centring robustness, and ex-post turnover-matched controls $A^*_{\text{ex-post}}$) are exploratory post-freeze analyses logged to `results/v3/spec_registry.csv`.
+* Generative AI disclosure updated to accurately state AI agent assistance in coding, experiment execution, table/macro automation, and initial drafting under human design, verification, and full authorship responsibility.
+
+
 
 
