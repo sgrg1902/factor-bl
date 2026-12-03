@@ -1,0 +1,246 @@
+\documentclass[3p,11pt,authoryear]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,xcolor,verbatim}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+
+\journal{Finance Research Letters}
+
+\input{numbers}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Forecast skill that does not pay: where Black--Litterman portfolios lose the value of machine-learning views}
+
+\author[wqu]{Haastrup Jim\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
+\author[wqu]{Shivanshu Garg}
+\address[wqu]{WorldQuant University, Washington, DC, United States}
+
+\begin{abstract}
+We test whether expressing machine-learning return forecasts as low-dimensional factor views improves Black--Litterman portfolio value added (VA) relative to asset-level views. After an initial pre-registered test produced a null result, we developed pipeline adjustments on an exploratory basis, mechanically selected and cryptographically froze all hyperparameters on a dedicated selection sample, and evaluated the frozen quarterly Ridge system on an untouched historical pre-sample window. Out-of-sample forecast skill passes date-clustered Clark--West tests for both asset ($p = \BwAssetCwP$) and factor ($p = \BwFactorCwP$) targets. Yet the portfolio-level contrast between factor and asset views equals $\BwDeltaIrBA$ in annualised information ratio, sitting at the $\BwPlDeltaIrBAPct$th percentile of all circular time-shift placebos and failing both the primary test and a turnover-matched asset-view control. A fundamental-law decomposition shows that factor views preserve transfer efficiency while collapsing effective breadth to $\BwBrB$ independent bets per year, whereas long-only bounds compress asset-view transfer efficiency. Benchmarking against zero-skill circular shifts proves essential because low-dimensional views enjoy substantial mechanical head starts under random timing.
+\end{abstract}
+
+\begin{keyword}
+Black--Litterman model \sep Factor views \sep Machine-learning return forecasts \sep Fundamental law of active management \sep Circular-shift placebo \sep Multiple testing
+\end{keyword}
+
+\end{frontmatter}
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================================
+
+Portfolio managers increasingly feed machine-learning return predictions into the \citet{BlackLitterman1992} framework, yet empirical studies rarely isolate whether the chosen view structure---expressing predictions as individual asset views versus low-dimensional factor views---determines net portfolio performance. Factor views promise smaller view covariance estimation error and lower portfolio turnover, while giving up cross-sectional breadth across assets. Measuring that trade-off reliably requires separating genuine forecast timing skill from mechanical portfolio drift and controlling for data snooping across design choices.
+
+This study follows the chronological sequence in which our evidence emerged. An initial pre-registered test using a three-seed recurrent network on weekly 30-industry equity returns over 2010--2024 returned a null portfolio contrast ($\Delta\mathrm{IR} = \OrigLstmDeltaIR$, 95\% confidence interval $\OrigLstmCiLo$ to $\OrigLstmCiHi$, $p = \OrigLstmPval$). Diagnostic work on that test sample located four transmission frictions between noisy return forecasts and portfolio weights: view-error scaling by the prior uncertainty parameter $\tau$, uncentered raw return forecasts tilting against the equilibrium prior, weekly market-factor timing under long-only caps, and turnover-blind quadratic optimisation. Because those four adjustments were developed after examining the 2010--2024 outcomes, any evaluation of them on 2010--2024 is strictly exploratory.
+
+To test the adjusted pipeline on data that no one had examined for model design, we enforce a cryptographic sample-lock protocol across four non-overlapping windows spanning 1965--2026. All model choices---the primary forecaster from a pre-declared core set, the shared rebalancing horizon, per-cell pipeline flags, transaction-cost hurdle $\kappa$, and matched asset-view controls---are chosen mechanically on a 2000--2009 selection window and frozen by SHA-256 hash prior to unlocking the primary confirmatory pre-sample window (1965--1999, following the pre-sample validation logic of \citealp{LinnainmaaRoberts2018}), a descriptive 2025--2026 forward window, and the 2010--2024 exploratory re-test window.
+
+Our contribution rests on measuring how Black--Litterman implementation choices transform machine-learning return forecasts inside a pre-registered design validated on fresh historical data. Three specific components of our pipeline---avoiding $\tau$-cancellation in the view uncertainty matrix $\Omega$ \citep{HeLitterman1999,Idzorek2007,Walters2014}, centering views on equilibrium expected returns \citep{DaSilva2009}, and clustering forecast-error tests by calendar date \citep{DriscollKraay1998,GuKellyXiu2020}---build directly on established literature. We quantify their joint impact through \citet{Grinold1989} and \citet{Clarke2002}, showing how forecast skill decays along the chain from forecast information coefficient (IC) to posterior IC, transfer coefficient (TC), effective breadth, and net information ratio of value added, $\mathrm{IR}(\mathrm{VA})$.
+
+On the untouched 1965--1999 confirmatory window, our frozen quarterly Ridge forecaster exhibits genuine out-of-sample predictive skill on both asset returns ($R^2 = \BwAssetRtwo\%$, date-clustered Clark--West $p = \BwAssetCwP$) and factor returns ($R^2 = \BwFactorRtwo\%$, $p = \BwFactorCwP$). Despite statistically significant forecast skill, the confirmatory portfolio test returns a clean null: Cell B (factor views) posts $\mathrm{IR}(\mathrm{VA}) = \BwIrB$ ($\BwVaB$ bps/yr) against Cell A (asset views) at $\mathrm{IR}(\mathrm{VA}) = \BwIrA$ ($\BwVaA$ bps/yr), yielding $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A}) = \BwDeltaIrBA$ (95\% stationary-bootstrap CI $\BwDeltaIrBACiLo$ to $\BwDeltaIrBACiHi$, $p = \BwDeltaIrBAP$). That contrast sits at the $\BwPlDeltaIrBAPct$th percentile of all $\BwPlNshifts$ admissible circular time-shift placebos (placebo mean $\BwPlDeltaIrBAMean$, empirical $p = \BwPlDeltaIrBAEmpP$) and also fails against a turnover-matched asset-view control ($\Delta\mathrm{IR}(\mathrm{B}-A^*) = \BwDeltaIrBAStar$, $\BwPlDeltaIrBAStarPct$th percentile). Alongside this empirical null, clustering Clark--West standard errors by calendar date prevents a $\VtwoAssetSeInflMin\times$--$\VtwoAssetSeInflMax\times$ downward bias in asset-target standard errors, and benchmarking $\Delta\mathrm{IR}$ against circular-shift placebos exposes large mechanical zero-skill head starts (reaching $\RtPlDeltaIrBAMean$ annualised IR on the 2010--2024 re-test window).
+
+% ==============================================================================
+\section{Related work}
+\label{sec:related}
+% ==============================================================================
+
+The \citet{BlackLitterman1992} model blends reverse-optimised equilibrium returns $\Pi = \lambda \Sigma w_{\text{mkt}}$ with investor views $P\mu = Q + \varepsilon$, $\varepsilon \sim \mathcal{N}(0, \Omega)$, as formalised in the Bayesian treatments of \citet{HeLitterman1999} and \citet{KolmRitter2017}. \citet{Idzorek2007} and \citet{Walters2014} show that proportional scaling $\Omega = \operatorname{diag}(P(\tau\Sigma)P^\top)$ cancels $\tau$ inside the posterior weight formula, fixing the prior-versus-view blend independently of actual forecast accuracy. \citet{DaSilva2009} adapt Black--Litterman to active benchmark-relative management by centering active signals on the equilibrium prior, while \citet{Cheung2013} and \citet{KolmRitter2021} extend view matrices directly into factor space. Recent machine-learning extensions incorporate latent factor priors \citep{Lin2025} and end-to-end decision-focused objectives \citep{ButlerKwon2023}. We contribute an out-of-sample, pre-registered empirical evaluation comparing asset-level and factor-level machine-learning views under identical estimation windows and neutral controls.
+
+To explain why statistically significant return predictions fail to generate net portfolio alpha, we draw on the fundamental law of active management \citep{Grinold1989} and its constrained extension by \citet{Clarke2002}, where $\mathrm{IR} \approx \mathrm{TC} \times \mathrm{IC} \times \sqrt{\mathrm{BR}}$. Transaction costs further compress realised transfer efficiency, motivating either dynamic partial-adjustment rules \citep{GarleanuPedersen2013,Boyd2017} or single-period L1 turnover penalties as studied here.
+
+Our evaluation protocol reflects three econometric literatures. First, machine-learning return predictability in cross-sectional panels \citep{GuKellyXiu2020} requires nested forecast-accuracy tests \citep{ClarkWest2007,DieboldMariano1995} whose standard errors account for cross-sectional error dependence across industries on the same calendar date \citep{DriscollKraay1998,NeweyWest1987}. Second, time-series portfolio contrasts rely on the stationary bootstrap \citep{PolitisRomano1994} with automatic block-length selection \citep{PolitisWhite2004,PattonPolitisWhite2009}. Third, searching across model variants inflates false-discovery rates \citep{HarveyLiuZhu2016}, calling for stepwise familywise error control \citep{RomanoWolf2005}, superior predictive ability testing \citep{Hansen2005}, value-added Deflated Sharpe Ratios \citep{BaileyLopezDePrado2014}, full specification-curve disclosure \citep{Simonsohn2020}, and out-of-sample historical verification \citep{LinnainmaaRoberts2018}.
+
+% ==============================================================================
+\section{Data, sample windows, and the pre-registered freeze}
+\label{sec:data}
+% ==============================================================================
+
+\subsection{Data and factor basis}
+Our primary universe consists of daily value-weighted excess returns and market-capitalisation weights for the 30 Kenneth French U.S.\ industry portfolios, paired with the three-month Treasury bill rate (FRED DTB3) from 1955-01-03 through 2026-09-30. An early-sample data check confirms zero missing values across all 30 industries and monthly firm-size weights between 1955 and 1970, with daily weights summing to unity. Prior to July 1962, Ken French industry portfolios cover NYSE-listed firms only; we retain this historical coverage and note it when interpreting pre-1965 training history. Robustness checks add the 49 industry portfolios (whose complete firm-size weights begin 1969-07-01 because six industries lack earlier size counts), the 25 size and book-to-market portfolios, and an economic factor basis built from the \citet{FamaFrench2015} five factors plus \citet{Carhart1997} momentum (starting 1965-07-01 on the pre-sample window once 504 daily observations of the 1963-07-01 five-factor series accumulate).
+
+At every quarter-end, we estimate a trailing 504-day statistical factor basis via principal component analysis ($K=3$ factors, following the \citealp{MarchenkoPastur1967} edge) and align its sign and rotation to the previous quarter through orthogonal Procrustes alignment \citep{Schonemann1966}. Every forecaster refits quarterly on a fixed rolling window of $\TrainDays$ trading days (9.0 years) with an embargo equal to the forecast horizon $h$, giving every evaluation era identical training history length.
+
+\subsection{Sample windows and cryptographic lock}
+We partition 1965--2026 into four disjoint windows enforced in software before any backtest executes:
+\begin{enumerate}
+\item \textsc{SELECTION} (2000-01-03 to 2009-12-31): open for mechanical forecaster selection, pipeline grid search, and matched-control calibration. Returns from the 1990s serve exclusively as rolling training history.
+\item \textsc{BACKWARD} (1965-01-04 to 1999-12-31): locked confirmatory pre-sample window (35 years), opened only after the SHA-256 digest of the freeze configuration is committed.
+\item \textsc{FORWARD} (2025-01-02 to 2026-09-30): locked 21-month forward window, reported descriptively with zero decision weight due to low statistical power.
+\item \textsc{RETEST} (2010-01-04 to 2024-12-31): locked against all selection steps and labelled an exploratory re-test because prior diagnostic iterations examined this span.
+\end{enumerate}
+
+\subsection{Experimental cells, mechanical selection, and frozen design}
+We evaluate a $2\times 2$ design crossing forecast target (asset vs.\ factor) with Black--Litterman view structure (asset vs.\ factor): Cell A (asset forecasts as 30 asset views, $P=I$), Cell B (factor forecasts as $K$ factor views), Cell C (asset forecasts projected onto factor views), and Cell D (factor forecasts mapped to asset views via the basis pseudoinverse). Each live portfolio is paired against its own neutral control ($Q = P\Pi$) sharing the exact live $\Omega$ path, risk aversion $\lambda=2.5$, prior scale $\tau=0.05$, long-only constraint with a 25\% single-industry cap, and one-way transaction cost $c = 10$ bps (with 25 bp and 50 bp pre-1975 sensitivity checks on \textsc{BACKWARD}). Value added (VA) is the live net return minus the neutral control net return per rebalance period, and $\mathrm{IR}(\mathrm{VA})$ is its annualised mean divided by its annualised standard deviation.
+
+On \textsc{SELECTION} (2000--2009), we trained four core forecasters---Ridge regression, a three-seed LSTM on GPU, a compact PatchTST/iTransformer hybrid \citep{Nie2023PatchTST,Liu2024iTransformer}, and a seven-bin calibrated distributional classifier (System-One, evaluated with expected calibration error following \citealp{Naeini2015,Guo2017})---plus three secondary benchmarks: decision-focused Black--Litterman \citep{ButlerKwon2023}, a self-supervised time-series joint-embedding predictive architecture (TS-JEPA, inspired by \citealp{Assran2023} and pretrained strictly before 2000), and the zero-shot time-series foundation model (TSFM) Chronos-Bolt-Small \citep{Ansari2024Chronos}. TS-JEPA and Chronos-Bolt carry zero weight in \textsc{BACKWARD} claims because their pretraining overlaps or cannot be certified clear of pre-2000 data.
+
+Selecting mechanically from the core set by highest mean date-clustered Clark--West $t$-statistic across horizons of 5, 21, and 63 trading days and both targets chose Ridge ($\SelRidgeMeanCwT$), ahead of PatchTST--iTransformer ($\SelPatchMeanCwT$), System-One ($\SelSysOneMeanCwT$), and LSTM ($\SelLstmMeanCwT$). Across a pre-declared 192-configuration grid ($2^4$ pipeline flags, four L1 cost hurdles $\kappa \in \{0, 0.25c, 0.5c, 1.0c\}$, and three horizons; 768 cell runs recorded in the specification registry), the shared horizon maximising the mean of Cell A's and Cell B's best $\mathrm{IR}(\mathrm{VA})$ was quarterly rebalancing ($h^* = \FrozenHorizon$ trading days; mean $\SelHorizMeanSixtyThree$ vs.\ $\SelHorizMeanFive$ weekly and $\SelHorizMeanTwentyOne$ monthly). Applying a one-standard-error lowest-turnover rule independently to each cell selected unscaled forecast-MSE $\Omega$ (removing $\tau$-cancellation) for all four cells: Cell A (asset views) selected uncentered views with hurdle $\kappa = 1.0c$ (in-sample $\mathrm{IR}(\mathrm{VA}) = \SelIrA$, mean turnover $\SelTurnA$), while Cell B (factor views) selected prior-centered views, all three factors retained, causal slope shrinkage, and $\kappa = 0$ ($\mathrm{IR}(\mathrm{VA}) = \SelIrB$, mean turnover $\SelTurnB$, effective degrees of freedom $\SelDofB$).
+
+To separate factor structure from trading intensity, we bisected two frozen asset-view controls on \textsc{SELECTION}: $A^*$ scales Cell A's $\Omega$ by $\OmegaScaleAStar$ to match Cell B's turnover ($\SelTurnAStar$ vs.\ $\SelTurnB$, within 0.9\%), and $A_{\text{DoF}}$ scales Cell A's $\Omega$ by $\OmegaScaleADof$ to match Cell B's posterior effective degrees of freedom ($\SelDofADof$ vs.\ $\SelDofB$, within 0.6\%). The complete freeze was committed under SHA-256 \texttt{\FreezeShaShort}\ldots\ before opening any locked window.
+
+\subsection{Pre-registered hypotheses and statistical power}
+Four formal hypotheses were frozen before unlocking \textsc{BACKWARD}:
+\begin{itemize}
+\item \textbf{H0-F (primary, forecast level):} Frozen Ridge forecasts beat the zero benchmark under one-sided date-clustered Clark--West tests ($p < 0.05$) for both asset and factor targets.
+\item \textbf{H1 (primary, portfolio level, decided on \textsc{BACKWARD}):} Observed $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A})$ exceeds the 95th percentile of the full circular-shift placebo distribution, alongside three robustness checks: $\Delta\mathrm{IR}$ minus placebo mean positive in at least two of three sub-periods (1965--1976, 1977--1988, 1989--1999), leave-one-year-out minimum $\Delta\mathrm{IR}$ above placebo median, and positive $\Delta\mathrm{IR}$ after excluding rule-defined crash windows.
+\item \textbf{H1-C (required to attribute gains to factor structure):} Observed $\Delta\mathrm{IR}(\mathrm{B}-A^*)$ exceeds the 95th percentile of its own circular-shift placebo distribution.
+\item \textbf{H1b (secondary):} Each cell's $\mathrm{IR}(\mathrm{VA})$ exceeds the 95th percentile of its own placebo distribution. Cross cells (H2) and crash-rebound concentration (H3, \citealp{DanielMoskowitz2016}) remain exploratory.
+\end{itemize}
+Scaling the 15-year exploratory placebo standard deviation ($0.324$) by $\sqrt{15/35}$ yields an approximate 35-year \textsc{BACKWARD} placebo standard deviation near $0.21$ (actual quarterly value $\BwPlDeltaIrBASd$). At an effect size of $+0.44$ above the placebo mean, one-sided H1 power is roughly $67\%$, falling to about $27\%$ if selection shrinkage halves the true excess. Consequently, a failed H1 rules out large systematic gains while providing modest evidence against small effects; the 21-month \textsc{FORWARD} window has virtually zero power.
+
+% ==============================================================================
+\section{Forecast-level results}
+\label{sec:forecasts}
+% ==============================================================================
+
+Table~\ref{tab:forecasts} tests whether quarterly return forecasts carry statistically significant predictive skill across \textsc{BACKWARD} (1965--1999) and \textsc{RETEST} (2010--2024). All forecasts are generated causally with quarterly refits and evaluated using date-clustered \citet{ClarkWest2007} statistics with \citet{NeweyWest1987} autocorrelation adjustment.
+
+\input{tab1_forecasts}
+
+On the primary \textsc{BACKWARD} window, H0-F passes cleanly for the frozen Ridge model: asset forecasts attain $R^2 = \BwAssetRtwo\%$ ($t = \BwAssetCwT$, $p = \BwAssetCwP$, $\mathrm{IC} = \BwAssetIc$) and factor forecasts attain $R^2 = \BwFactorRtwo\%$ ($t = \BwFactorCwT$, $p = \BwFactorCwP$, $\mathrm{IC} = \BwFactorIc$). Predictive skill is not an artefact of a single model class: all four core architectures (Ridge, LSTM, PatchTST/iTransformer, and System-One) plus decision-focused Black--Litterman pass date-clustered Clark--West tests at $p < 0.05$ on both asset and factor targets during 1965--1999. The zero-shot TSFM (Chronos-Bolt) is the lone exception, failing on both targets ($p > 0.25$). On \textsc{RETEST} (2010--2024), Ridge again passes H0-F on both assets ($p = \RtAssetCwP$) and factors ($R^2 = \RtFactorRtwo\%$, $p = \RtFactorCwP$, $\mathrm{IC} = \RtFactorIc$).
+
+A critical econometric finding replicates across windows and frequencies. On weekly 2010--2024 asset targets, naive pooled Clark--West tests that ignore contemporaneous correlation across the 30 industries understate standard errors by $\VtwoAssetSeInflMin\times$ to $\VtwoAssetSeInflMax\times$, whereas factor targets display an inflation ratio near $\VtwoFactorSeInflMean\times$ because orthogonalised PCA factors are cross-sectionally uncorrelated. On quarterly \textsc{BACKWARD} returns, the same pattern persists: Ridge asset standard errors inflate by $\BwAssetSeInfl\times$ under date clustering versus $\BwFactorSeInfl\times$ for factors. Any evaluation of asset-level machine-learning forecasts that omits date clustering risks mistaking cross-sectional correlation for genuine statistical significance.
+
+% ==============================================================================
+\section{Portfolio results, placebo benchmarks, and matched controls}
+\label{sec:portfolio}
+% ==============================================================================
+
+Table~\ref{tab:portfolio} and Figure~\ref{fig:placebo} evaluate whether the confirmed forecast skill translates into superior Black--Litterman value added under factor views. Every cell row is built from a single specification identifier in our registry, paired against its neutral control, and tested using 10,000 stationary-bootstrap resamples whose 95\% percentile confidence intervals and two-sided $p$-values come from the exact same uncentred draws.
+
+\input{tab2_portfolio}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures_v3/fig2_placebo_distributions.pdf}
+\caption{Full circular time-shift placebo distributions for $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A})$ and $\Delta\mathrm{IR}(\mathrm{B}-A^*)$ on \textsc{BACKWARD} ($\BwPlNshifts$ shifts, 1965--1999) and \textsc{RETEST} ($\RtPlNshifts$ shifts, 2010--2024). Vertical lines mark observed contrasts (red solid), placebo means (green dashed), and 95th percentiles (orange dash-dotted).}
+\label{fig:placebo}
+\end{figure}
+
+On the confirmatory \textsc{BACKWARD} window, both Cell A (asset views, $\mathrm{IR}(\mathrm{VA}) = \BwIrA$, $\BwVaA$ bps/yr) and Cell B (factor views, $\mathrm{IR}(\mathrm{VA}) = \BwIrB$, $\BwVaB$ bps/yr) earn modest positive net value added whose 95\% confidence intervals span zero. Their contrast is effectively zero at $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A}) = \BwDeltaIrBA$ (95\% CI $\BwDeltaIrBACiLo$ to $\BwDeltaIrBACiHi$, $p = \BwDeltaIrBAP$), sitting at the $\BwPlDeltaIrBAPct$th percentile of all $\BwPlNshifts$ circular shifts (placebo mean $\BwPlDeltaIrBAMean$, empirical $p = \BwPlDeltaIrBAEmpP$). Comparing factor views against the turnover-matched control $A^*$ ($\mathrm{IR}(\mathrm{VA}) = \BwIrAStar$, $\BwVaAStar$ bps/yr) yields $\Delta\mathrm{IR}(\mathrm{B}-A^*) = \BwDeltaIrBAStar$ ($\BwPlDeltaIrBAStarPct$th percentile, empirical $p = \BwPlDeltaIrBAStarEmpP$). Among exploratory cross cells, Cell D (factor forecasts mapped to asset views) achieves $\mathrm{IR}(\mathrm{VA}) = \BwIrD$ ($\BwVaD$ bps/yr) on \textsc{BACKWARD} before reversing to $\RtIrD$ on \textsc{RETEST}. Under higher pre-1975 trading-cost assumptions on \textsc{BACKWARD}, $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A})$ declines further to $\BwCostTwentyFiveDir$ at 25 bp and $\BwCostFiftyDir$ at 50 bp (where Cell B turns negative at $\BwCostFiftyIrB$). Across the six secondary forecasters on \textsc{BACKWARD}, only 2 of 6 produce positive $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A})$ and none reaches 5\% significance.
+
+Our immutable automated decision script produces the following verbatim verdict on \textsc{BACKWARD}:
+{\tiny
+\begin{verbatim}
+=== V3 CONFIRMATORY DECISION VERDICT (BACKWARD: 1965-1999) ===
+Freeze SHA-256 : 06479df17f30570c0bc4bd4fd22f632e0d43991adc9a55f3105928c58100ba38
+Forecaster     : ridge | Horizon: h=63
+H0-F (CW p<0.05 asset & factor) : PASS (asset p=0.0047, factor p=0.0050)
+H1   (dIR(B-A) > placebo p95)   : FAIL (obs=-0.008, p95=+0.351, mean=+0.069, pct=28.5%, emp_p=0.7174)
+H1-C (dIR(B-A*) > placebo p95)  : FAIL (obs=-0.059, p95=+0.371, mean=+0.053, pct=25.5%, emp_p=0.7464)
+H1b  (Cell A > placebo p95)     : FAIL (obs=+0.166, p95=+0.382, emp_p=0.2536)
+H1b  (Cell B > placebo p95)     : FAIL (obs=+0.158, p95=+0.367, emp_p=0.4348)
+ROB1 (sub-periods >= 2/3)       : FAIL (1/3 > placebo mean +0.069)
+ROB2 (LOYO min > placebo p50)   : FAIL (min=-0.066, p50=+0.078)
+ROB3 (ex-crash dIR > 0)         : PASS (ex_crash=+0.079)
+OUTCOME (Section 2.3)           : GAMMA
+WORKING TITLE                   : Forecast skill that does not pay: where Black-Litterman portfolios lose the value of machine-learning views
+\end{verbatim}
+}
+
+The exploratory \textsc{RETEST} window (2010--2024) illustrates why zero-skill placebo benchmarking is indispensable. Viewed in isolation, $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A}) = \RtDeltaIrBA$ (95\% CI $\RtDeltaIrBACiLo$ to $\RtDeltaIrBACiHi$, $p = \RtDeltaIrBAP$) appears to suggest a sizable factor-view edge. Yet the 57 circular time-shift placebos on \textsc{RETEST} average $\RtPlDeltaIrBAMean$, placing the observed contrast at only the $\RtPlDeltaIrBAPct$th percentile (empirical $p = \RtPlDeltaIrBAEmpP$). Almost two-thirds of the apparent 2010--2024 gap stems from mechanical zero-skill head start. In the short descriptive \textsc{FORWARD} window (2025--2026, six complete quarters), Cell A posts $\mathrm{IR}(\mathrm{VA}) = \FwIrA$ ($\FwVaA$ bps/yr), Cell B posts $\FwIrB$ ($\FwVaB$ bps/yr), and Cell D posts $\FwIrD$ ($\FwVaD$ bps/yr).
+
+% ==============================================================================
+\section{Diagnosis: fundamental law, placebo bias, and concentration}
+\label{sec:diagnosis}
+% ==============================================================================
+
+\subsection{Fundamental-law transmission chain}
+To pinpoint where significant quarterly forecast skill dissipates between return forecasts and realised portfolio returns, Table~\ref{tab:fundlaw} and Figure~\ref{fig:fundlaw} measure each link of the \citet{Grinold1989} and \citet{Clarke2002} transmission chain across all six cells.
+
+\input{tab3_fundlaw}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures_v3/fig3_transmission_chain.pdf}
+\caption{Fundamental-law transmission chain across Cells A, B, C, D, $A^*$, and $A_{\text{DoF}}$ on \textsc{BACKWARD} (1965--1999) and \textsc{RETEST} (2010--2024): 30-asset posterior tilt IC, transfer coefficient (TC), annualised effective breadth ($\mathrm{BR}$), and realised net $\mathrm{IR}(\mathrm{VA})$.}
+\label{fig:fundlaw}
+\end{figure}
+
+Opposing structural bottlenecks trap both view structures near zero net alpha. Cell B (factor views) starts with the highest forecast IC ($\BwFactorIc$ on \textsc{BACKWARD} and $\RtFactorIc$ on \textsc{RETEST}) and retains a strong transfer coefficient ($\mathrm{TC} = \BwTcB$ on \textsc{BACKWARD}, $\RtTcB$ on \textsc{RETEST}) because three low-rank factor views seldom hit the 0\%--25\% long-only industry bounds. Yet projecting into $K=3$ orthogonal factors with realistic forecast-MSE $\Omega$ reduces posterior effective degrees of freedom to $\BwDofB$ per quarter, collapsing annualised effective breadth to $\BwBrB$ independent bets per year and diluting 30-asset cross-sectional posterior IC to $\BwPostIcB$. Cell A (asset views) preserves seven times higher breadth ($\BwBrA$ bets/yr on \textsc{BACKWARD}) and three times higher posterior IC ($\BwPostIcA$), while the long-only simplex cap and L1 turnover hurdle compress its transfer coefficient to $\mathrm{TC} = \BwTcA$. Neither architecture simultaneously sustains high transfer efficiency and high breadth.
+
+\subsection{Why zero-skill placebos have non-zero means}
+Pre-freeze placebo decompositions on \textsc{SELECTION} (2000--2009) explain why zero-skill forecasts fail to average zero $\Delta\mathrm{IR}$ and why the sign flips across market eras. At weekly rebalancing under transaction-cost hurdles, noisy asset views trade far more often than noisy factor views ($\SelHFivePlTradesA$ vs.\ $\SelHFivePlTradesB$ weeks over ten years), creating $\SelHFivePlCostA$ bps/yr in excess asset-view cost drag versus $\SelHFivePlCostB$ bps/yr for factor views and handing Cell B (factor views) a mechanical $\SelHFivePlHeadStart$ annualised IR head start. In addition, inside a long-only simplex, uncentered or noisy active tilts away from the market-capitalisation equilibrium $w_{\text{mkt}}$ systematically reduce mega-cap weights and reallocate toward smaller industries. During 2000--2009 (dot-com bust and 2008 crisis), smaller industries beat cap-weighted mega-caps, giving uncentered zero-skill $A^*$ a positive gross VA mean of $\SelPlAStarGrossVa$ bps/yr; during 2010--2024 (mega-cap dominance), the exact same anti-cap-weight drift pushed uncentered Cell A (asset views) deeply negative under random shifts, creating the $\RtPlDeltaIrBAMean$ zero-skill head start for prior-centered Cell B (factor views).
+
+\subsection{Return concentration and crash-rebound episodes}
+Figure~\ref{fig:yearly} and Table~\ref{tab:crashes} (Appendix) examine whether value added accrues steadily or clusters into isolated crash rebounds (exploratory H3, \citealp{DanielMoskowitz2016}). Defining a crash window whenever cumulative value-weighted market wealth falls at least 20\% below its trailing 52-week high, extended 26 weeks past the trough, identifies eight episodes in \textsc{BACKWARD} and four in \textsc{RETEST}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures_v3/fig4_crash_and_yearly_va.pdf}
+\caption{Annual value added (bps) of Cell A (asset views) and Cell B (factor views) under the frozen quarterly Ridge pipeline on \textsc{BACKWARD} (1965--1999) and \textsc{RETEST} (2010--2024).}
+\label{fig:yearly}
+\end{figure}
+
+Concentration is pronounced in the 2010--2024 re-test span: the single two-quarter 2020 COVID crash and rebound generated $\RtCovidVaB$ bps for Cell B against $\RtCovidVaA$ bps for Cell A, and removing 2020 drops Cell B's \textsc{RETEST} $\mathrm{IR}(\mathrm{VA})$ from $\RtIrB$ to $\RtExTwentyTwentyIrB$ (while the top 5\% of quarters account for $\RtTopFiveShareB\%$ of total VA). On \textsc{BACKWARD}, crash behavior is mixed across the eight historical bear markets: Cell A (asset views) gained heavily during the 1974--1975 rebound ($\BwCrashSeventyFourA$ bps vs.\ $\BwCrashSeventyFourB$ bps for Cell B), both cells lost money in the 1987 crash ($\BwCrashEightySevenA$ bps vs.\ $\BwCrashEightySevenB$ bps), and removing all crash quarters leaves \textsc{BACKWARD} $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A}) = \BwExCrashDir$. Crash rebounds therefore fail to provide a repeatable factor-view edge across history.
+
+% ==============================================================================
+\section{Robustness, specification curve, and multiple testing}
+\label{sec:robustness}
+% ==============================================================================
+
+\subsection{Specification curve across 38 frozen-pipeline variants}
+To avoid selective reporting, we evaluate all 19 structural variants on both \textsc{BACKWARD} and \textsc{RETEST}: weekly, monthly, and quarterly horizons; one-way costs from 0 to 30 bp; L1 hurdles $\kappa \in \{0, 0.25c, 0.5c, 1.0c\}$; slope shrinkage on and off; statistical PCA bases with $K\in\{2, 4\}$; the five-factor plus momentum economic basis; 49 industries; and 25 size and book-to-market portfolios. Figure~\ref{fig:speccurve} plots the \citet{Simonsohn2020} specification curve, and Table~\ref{tab:robustness} (Appendix) reports every row.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures_v3/fig1_spec_curve.pdf}
+\caption{Specification curve of $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A})$ with 95\% stationary-bootstrap confidence intervals across all 19 robustness variants on \textsc{BACKWARD} (1965--1999) and \textsc{RETEST} (2010--2024). Diamonds mark the frozen quarterly baseline; blue points indicate $p < 0.05$; dashed red lines mark each window's circular-shift placebo mean.}
+\label{fig:speccurve}
+\end{figure}
+
+On confirmatory \textsc{BACKWARD}, only $\BwRobNPos$ of $\BwRobN$ variants produce a positive $\Delta\mathrm{IR}(\mathrm{B}-\mathrm{A})$, with a median of $\BwRobMedianDir$ (range $\BwRobMinDir$ to $\BwRobMaxDir$). Exactly $\BwRobNSig$ of $\BwRobN$ variants (25 size and book-to-market portfolios, $\BwRobSbmDir$, $p = \BwRobSbmP$) falls below the 5\% threshold---matching the false-positive rate expected under a global null. All three horizons (weekly $\BwRobHFiveDir$, monthly $\BwRobHTwentyOneDir$, quarterly $\BwDeltaIrBA$), economic factors ($\BwRobEconDir$, $p = \BwRobEconP$), and 49 industries ($\BwRobUFourNineDir$, $p = \BwRobUFourNineP$) are statistically indistinguishable from zero. On \textsc{RETEST}, $\RtRobNPos$ of $\RtRobN$ variants are positive (median $\RtRobMedianDir$, $\RtRobNSig$ of $\RtRobN$ with $p < 0.05$), yet almost all sit close to the window's $\RtPlDeltaIrBAMean$ zero-skill placebo mean.
+
+\subsection{Full disclosure of exploratory history and multiplicity}
+Earlier exploratory iterations on 2010--2024 (preserved in our archival snapshot) illustrate the hazards of post-hoc specification search. Under the unadjusted weekly pipeline, Cell A and Cell B lost $\VtwoBaseVaA$ bps/yr and $\VtwoBaseVaB$ bps/yr relative to their neutral controls. Across the exploratory diagnostic sweep, many adverse configurations accompanied the headline settings: quarterly System-One produced $\Delta\mathrm{IR} = \VtwoQtrSysOneDir$ ($p = \VtwoQtrSysOneP$), economic factors at $\kappa = 0$ yielded $\VtwoEconZeroDir$ ($p = \VtwoEconZeroP$), monthly rebalancing at $\kappa = 0.25c$ fell to $\VtwoMonthKQuarterDir$ ($p = \VtwoMonthKQuarterP$), 49 industries gave $\VtwoUFourNineDir$ ($p = \VtwoUFourNineP$), 25 size--value portfolios gave $\VtwoSbmDir$, setting $\kappa = 1.0c$ halted Cell B trading ($\Delta\mathrm{IR} = \VtwoKappaOneDir$), adding slope shrinkage yielded $\VtwoSlopeShrinkDir$ ($p = \VtwoSlopeShrinkP$), Cell B's net $\mathrm{IR}(\mathrm{VA})$ dropped to $\VtwoCostFiveBpIrB$ at 5 bp, and sub-period Cell B $\mathrm{IR}(\mathrm{VA})$ was negative in both 2010--2019 ($\VtwoSubA$) and 2020--2024 ($\VtwoSubB$). Note also that one early exploratory zero-cost row inadvertently activated slope shrinkage alongside the other three repairs; every specification in our V3 registry is now tagged explicitly by its exact parameter vector.
+
+Formal multiple-testing adjustments confirm that the exploratory family does not survive data-snooping control. Rebuilding all $\VtwoMultNSpecs$ weekly exploratory specifications over 753 aligned weeks and applying \citet{RomanoWolf2005} stepdown testing and \citet{Hansen2005} superior predictive ability (SPA) testing on per-period linearised $\Delta\mathrm{IR}$ contributions (an approximation treating full-sample standard deviations as fixed across resamples, using a shared stationary bootstrap with Politis--White block length 2) yields $\VtwoMultRawSig$ of $\VtwoMultNSpecs$ raw rejections at 5\%, $\VtwoMultHolmSig$ under Holm (the zero-shot Chronos baseline whose Cell B still trails its neutral control), $\VtwoMultStepMSig$ of $\VtwoMultNSpecs$ under Romano--Wolf stepdown, and a consistent Hansen SPA $p$-value of $\VtwoMultSpaP$.
+
+Separately, within our V3 confirmatory family on \textsc{BACKWARD} (H1, H1-C, and H1b), Holm-adjusted empirical $p$-values all equal $1.000$. Applying the \citet{BaileyLopezDePrado2014} Deflated Sharpe Ratio directly to each cell's value-added series with empirical cross-trial variance from our registry ($\RegTotalRows$ total recorded backtests, $\RegUniqueSpecs$ unique specifications) yields $\mathrm{DSR} = \BwDsrCellB$ for Cell B and $\BwDsrCellA$ for Cell A against the $\BwDsrN$ \textsc{BACKWARD} trials (and below $10^{-10}$ against all $\BwDsrFullN$ live V3 registry trials).
+
+% ==============================================================================
+\section{Limitations}
+\label{sec:limitations}
+% ==============================================================================
+
+Several boundary conditions qualify our conclusions. Statistical power on a 35-year quarterly sample is modest for small information-ratio differences ($\approx 27\%$ for a true excess of $+0.22$ above the placebo mean), so our null rules out large practical advantages while leaving room for small positive or negative effects. Historical industry data prior to July 1962 reflect NYSE stocks only, six of the 49 industries lack firm-size weights prior to July 1969, and actual institutional trading costs prior to May 1975 exceeded our 10 bp primary assumption (though 25 bp and 50 bp sensitivity checks further penalise factor views). Our optimiser implements single-period quadratic utility with an L1 turnover hurdle; dynamic multi-period partial adjustment toward the Black--Litterman target \citep{GarleanuPedersen2013,Boyd2017} represents a distinct trading mechanism that requires its own pre-registered selection study. Finally, large-language-model views were deferred to future work because evaluating pretrained language models free of look-ahead recall requires strictly post-cutoff live dates and structured schema validation.
+
+% ==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ==============================================================================
+
+Expressing machine-learning return predictions as factor views inside the Black--Litterman model does not reliably outperform asset-level views once hyperparameters are frozen out-of-sample and benchmarked against zero-skill circular-shift placebos. On an untouched 1965--1999 pre-sample window, quarterly Ridge forecasts display genuine predictive skill on both asset and factor targets, yet neither view structure converts that skill into significant net value added. The fundamental-law decomposition reveals a structural trade-off: factor views achieve high transfer efficiency under long-only caps at the cost of collapsing effective breadth, whereas asset views retain breadth at the cost of substantial constraint-induced transfer loss. Practically, researchers evaluating structured Black--Litterman views should pair date-clustered forecast tests with full circular-shift placebo distributions and turnover-matched controls to separate real active skill from low-dimensional trading asymmetry.
+
+% ==============================================================================
+\section{Declarations}
+\label{sec:declarations}
+% ==============================================================================
+
+\noindent\textbf{Competing interests.} The authors declare no competing financial or personal interests that could have appeared to influence the work reported in this paper.
+
+\noindent\textbf{CRediT authorship contribution statement.} Haastrup Jim: Conceptualisation, Methodology, Software, Validation, Formal analysis, Data curation, Writing -- original draft, Writing -- review \& editing. Shivanshu Garg: Conceptualisation, Methodology, Validation, Writing -- review \& editing. (Both authors review and confirm final CRediT allocation prior to journal submission.)
+
+\noindent\textbf{Data and code availability.} All equity return panels and factor series are publicly available from Kenneth R.\ French's Data Library (\url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}) and FRED (series DTB3). Complete replication code, the specification registry (\RegTotalRows\ logged runs), unit tests, and the locked pre-registration configuration (SHA-256 \texttt{\FreezeShaFull}) are archived in the project repository at \url{https://github.com/Seqaeon/factor-bl} (private during review; available on request and released publicly upon publication).
+
+\noindent\textbf{Declaration of generative AI and AI-assisted technologies in the writing process.} During the preparation of this work, the authors used AI coding and editing assistants to verify code modularity, automate LaTeX macro generation, and check manuscript clarity. After using these tools, the authors reviewed, verified, and edited the content and take full responsibility for the publication.
+
+\appendix
+\section{Full robustness sweep and crash-window episodes}
+\label{sec:appendix}
+
+\input{tab4_robustness}
+
+\input{tab5_crashes}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
