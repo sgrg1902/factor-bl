@@ -33,4 +33,15 @@
   1. At weekly frequency (`h=5`, Stage II `kappa=0.25` on `SELECTION`), Cell A trades 314.2 weeks under noise (`+72.0 bps/yr` excess cost drag) vs Cell B's 35.3 weeks (`+1.2 bps/yr`), mechanically pulling Cell A net IR(VA) down by `0.18` relative to gross IR (`+0.168` → `-0.016`) and creating a `+0.124` ΔIR head start for Cell B (`+0.184` in V2 on 2010–2024).
   2. Under long-only simplex constraints, random or uncentered (`center_on_pi=False`) tilts mechanically shift weight away from large-cap equilibrium weights toward smaller industries. In 2000–2009 (Dot-Com + GFC), equal/small-weight outperformed cap-weight, giving uncentered `A` (`+49.1 bps/yr` gross VA) and `A*` (`+252.4 bps/yr` gross VA) positive zero-skill placebo means, whereas in 2010–2024 (mega-cap dominance) the same drift reinforced negative gross VA. Both mechanisms make circular-shift placebo benchmarking mandatory.
 
+## ADR-006: Immutable WP5 Confirmatory Verdict — Outcome γ (2026-12-03)
+* Confirmatory windows opened in strict order (`BACKWARD` → `FORWARD` → `RETEST`) against frozen SHA-256 `06479df17f30570c0bc4bd4fd22f632e0d43991adc9a55f3105928c58100ba38` (`ridge`, `h* = 63`).
+* `evaluate_decisions.py` mechanical verdict on `BACKWARD` (1965–1999):
+  * **H0-F:** **PASS** (asset date-clustered CW `t = 2.597, p = 0.0047`, OOS $R^2 = +2.746\%$; factor CW `t = 2.576, p = 0.0050`, OOS $R^2 = +2.760\%$).
+  * **H1:** **FAIL** (`ΔIR(B−A) = −0.008`, 95% CI `[−0.351, +0.329]`, `p = 0.935`; 28.5th percentile of 137 circular shifts, placebo mean `+0.069`, `p95 = +0.351`, `emp_p = 0.7174`).
+  * **H1-C:** **FAIL** (`ΔIR(B−A*) = −0.059`, 25.5th percentile, `p95 = +0.371`, `emp_p = 0.7464`).
+  * **H1b:** **FAIL** for both Cell A (`+0.166`, `emp_p = 0.2536`) and Cell B (`+0.158`, `emp_p = 0.4348`).
+  * **Robustness:** ROB1 FAIL (1/3 sub-periods > placebo mean), ROB2 FAIL (LOYO min `−0.066` vs placebo median `+0.078`), ROB3 PASS (ex-crash `ΔIR = +0.079`).
+  * **Outcome:** **GAMMA** (*"Forecast skill that does not pay: where Black–Litterman portfolios lose the value of machine-learning views"*). Target Elsevier journal: *Finance Research Letters*.
+
+
 

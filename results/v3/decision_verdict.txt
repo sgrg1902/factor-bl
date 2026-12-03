@@ -1,0 +1,13 @@
+=== V3 CONFIRMATORY DECISION VERDICT (BACKWARD: 1965-1999) ===
+Freeze SHA-256 : 06479df17f30570c0bc4bd4fd22f632e0d43991adc9a55f3105928c58100ba38
+Forecaster     : ridge | Horizon: h=63
+H0-F (CW p<0.05 asset & factor) : PASS (asset p=0.0047, factor p=0.0050)
+H1   (dIR(B-A) > placebo p95)   : FAIL (obs=-0.008, p95=+0.351, mean=+0.069, pct=28.5%, emp_p=0.7174)
+H1-C (dIR(B-A*) > placebo p95)  : FAIL (obs=-0.059, p95=+0.371, mean=+0.053, pct=25.5%, emp_p=0.7464)
+H1b  (Cell A > placebo p95)     : FAIL (obs=+0.166, p95=+0.382, emp_p=0.2536)
+H1b  (Cell B > placebo p95)     : FAIL (obs=+0.158, p95=+0.367, emp_p=0.4348)
+ROB1 (sub-periods >= 2/3)       : FAIL (1/3 > placebo mean +0.069)
+ROB2 (LOYO min > placebo p50)   : FAIL (min=-0.066, p50=+0.078)
+ROB3 (ex-crash dIR > 0)         : PASS (ex_crash=+0.079)
+OUTCOME (Section 2.3)           : GAMMA
+WORKING TITLE                   : Forecast skill that does not pay: where Black-Litterman portfolios lose the value of machine-learning views
