@@ -28,3 +28,5 @@ report_pub/*.toc
 *.log
 
 report_pub/*.spl
+
+literature/*.pdf
