@@ -72,6 +72,8 @@ BANNED_NGRAMS = [
     r"\bnot just\b",
     r"\bnot [a-z]+, but\b",
     r"\*\*",
+    r"---",
+    r"—",
 ]
 
 

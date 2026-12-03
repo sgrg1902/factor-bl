@@ -201,8 +201,8 @@ def fig4_yearly_va_and_crashes() -> Path:
 
     fig, axes = plt.subplots(2, 1, figsize=(9.0, 4.5))
     for ax, conf, title in (
-        (axes[0], bw_c, "BACKWARD (1965–1999): Annual Value Added (bps) — Cell A vs. Cell B"),
-        (axes[1], rt_c, "RETEST (2010–2024): Annual Value Added (bps) — Cell A vs. Cell B"),
+        (axes[0], bw_c, "BACKWARD (1965–1999): Annual Value Added (bps), Cell A vs. Cell B"),
+        (axes[1], rt_c, "RETEST (2010–2024): Annual Value Added (bps), Cell A vs. Cell B"),
     ):
         ya = conf["cells"]["A"]["va_by_year_bps"]
         yb = conf["cells"]["B"]["va_by_year_bps"]
