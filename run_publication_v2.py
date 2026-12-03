@@ -123,9 +123,8 @@ def eval_2x2(label: str, panel, bases, a_out: dict, f_out: dict,
             "dsr": dsr,
         })
 
-    # Re-scale bootstrap IR to the horizon's periods/yr
-    boot_ba = bootstrap_delta_ir(added["A"], added["B"], n_boot=n_boot, seed=0)
-    scale_fix = np.sqrt(periods / (252.0 / 5.0))
+    boot_ba = bootstrap_delta_ir(added["A"], added["B"], n_boot=n_boot,
+                                 seed=0, periods=periods)
     head = {
         "spec": label,
         "horizon": params.horizon,
@@ -141,9 +140,9 @@ def eval_2x2(label: str, panel, bases, a_out: dict, f_out: dict,
         "ir_va_D": cell_rows[3]["ir_va"],
         "va_bps_A": cell_rows[0]["va_bps_yr"],
         "va_bps_B": cell_rows[1]["va_bps_yr"],
-        "delta_ir_BA": boot_ba["delta_ir"] * scale_fix,
-        "ci_low": boot_ba["ci_low"] * scale_fix,
-        "ci_high": boot_ba["ci_high"] * scale_fix,
+        "delta_ir_BA": boot_ba["delta_ir"],
+        "ci_low": boot_ba["ci_low"],
+        "ci_high": boot_ba["ci_high"],
         "p_value": boot_ba["p_value"],
         "turn_A": cell_rows[0]["turnover"],
         "turn_B": cell_rows[1]["turnover"],

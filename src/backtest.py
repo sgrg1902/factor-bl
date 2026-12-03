@@ -322,13 +322,24 @@ def run_cell(cell: str,
         if neutral:
             q = q_neutral
         elif shift_map is not None:
-            donor_basis = _basis_for(view_date, active_bases)
-            p_donor = build_p(spec["structure"], donor_basis, n_assets)
-            block_d = panel.excess.loc[:view_date].tail(params.cov_window).to_numpy()
-            sigma_d = ewma_covariance(block_d, params.cov_span, params.horizon)
-            pi_d = equilibrium_prior(sigma_d, panel.weights.loc[view_date].to_numpy(),
-                                     params.lam)
-            q = q_neutral + (q_raw - neutral_views(p_donor, pi_d))
+            if params.center_on_pi:
+                q_mean = np.mean(np.vstack(q_hist), axis=0) if len(q_hist) >= 12 else np.zeros_like(q_raw)
+                active_signal = q_raw - q_mean
+                if params.slope_shrink and len(pair_hist) >= 26:
+                    qf = np.vstack([a for a, _ in pair_hist]).ravel()
+                    yf = np.vstack([b for _, b in pair_hist]).ravel()
+                    var_q = float(np.var(qf))
+                    slope = float(np.clip(np.cov(qf, yf, ddof=0)[0, 1] / var_q, 0.0, 1.0)) if var_q > 1e-14 else 0.0
+                    active_signal = slope * active_signal
+                q = q_neutral + active_signal
+            else:
+                donor_basis = _basis_for(view_date, active_bases)
+                p_donor = build_p(spec["structure"], donor_basis, n_assets)
+                block_d = panel.excess.loc[:view_date].tail(params.cov_window).to_numpy()
+                sigma_d = ewma_covariance(block_d, params.cov_span, params.horizon)
+                pi_d = equilibrium_prior(sigma_d, panel.weights.loc[view_date].to_numpy(),
+                                         params.lam)
+                q = q_neutral + (q_raw - neutral_views(p_donor, pi_d))
         elif params.center_on_pi:
             q_mean = np.mean(np.vstack(q_hist), axis=0) if len(q_hist) >= 12 else np.zeros_like(q_raw)
             active_signal = q_raw - q_mean
