@@ -1,0 +1,33 @@
+{
+  "n_shifts": 38,
+  "cells": {
+    "A": {
+      "live_ir_net": 0.20863573530555893,
+      "live_ir_gross": 0.3302437231309677,
+      "pl_mean_ir_net": -0.01646980313786363,
+      "pl_mean_ir_gross": 0.16772839155808814,
+      "pl_mean_va_gross_bps": 64.06245819171546,
+      "pl_mean_va_net_bps": -7.97247744170773,
+      "pl_mean_cost_diff_bps": 72.03493563342322,
+      "live_turnover": 0.10428891950575275,
+      "pl_mean_turnover": 0.1429707750181606,
+      "live_trades": 289,
+      "pl_mean_trades": 314.1842105263158
+    },
+    "B": {
+      "live_ir_net": 0.054931948274405666,
+      "live_ir_gross": 0.06890752760991992,
+      "pl_mean_ir_net": 0.10770372008461336,
+      "pl_mean_ir_gross": 0.11853511934502005,
+      "pl_mean_va_gross_bps": 16.50950237970563,
+      "pl_mean_va_net_bps": 15.325710086426442,
+      "pl_mean_cost_diff_bps": 1.1837922932791813,
+      "live_turnover": 0.004022472494503241,
+      "pl_mean_turnover": 0.0024426238703796916,
+      "live_trades": 40,
+      "pl_mean_trades": 35.26315789473684
+    }
+  },
+  "delta_ir_BA_live": -0.15370378703115326,
+  "delta_ir_BA_placebo_mean": 0.12417352322247703
+}
