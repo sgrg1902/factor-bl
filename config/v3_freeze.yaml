@@ -1,0 +1,187 @@
+version: v3
+selection_window:
+- '2000-01-03'
+- '2009-12-31'
+primary_forecaster: ridge
+forecaster_sets:
+  core:
+  - ridge
+  - lstm
+  - patch_itransformer
+  - sys1_dist
+  secondary:
+  - df_bl
+  - ts_jepa
+  - chronos_bolt_small
+  backward_excluded_from_claims:
+  - ts_jepa
+  - chronos_bolt_small
+training_window_rule:
+  type: fixed_rolling
+  train_days: 2268
+  lookback: 60
+  embargo: 63
+  retrain_frequency: quarterly
+  lstm_device: cuda
+  lstm_seeds:
+  - 0
+  - 1
+  - 2
+horizon: 63
+universe: 30
+k_factors: 3
+omega_window: 12
+omega_minimum: 6
+lam: 2.5
+tau: 0.05
+cap: 0.25
+long_only: true
+cells:
+  A:
+    scale_omega_by_tau: false
+    center_on_pi: false
+    drop_f1: true
+    slope_shrink: false
+    tc_hurdle_mult: 1.0
+    omega_scale: 1.0
+    selection_spec_id: 1b1fe22deda1c803
+    selection_ir_va: 0.48353845202972673
+    selection_mean_turnover: 0.1557776700834753
+    selection_eff_dof: 1.2218892409929656
+  B:
+    scale_omega_by_tau: false
+    center_on_pi: true
+    drop_f1: false
+    slope_shrink: true
+    tc_hurdle_mult: 0.0
+    omega_scale: 1.0
+    selection_spec_id: 9f50db15af87227c
+    selection_ir_va: 0.891788381651768
+    selection_mean_turnover: 0.27674091206846363
+    selection_eff_dof: 0.18016608242822274
+  C:
+    scale_omega_by_tau: false
+    center_on_pi: true
+    drop_f1: false
+    slope_shrink: false
+    tc_hurdle_mult: 0.25
+    omega_scale: 1.0
+    selection_spec_id: 034dc46da516bd60
+    selection_ir_va: 0.661109373420551
+    selection_mean_turnover: 0.04497965967807781
+    selection_eff_dof: 0.17981618873775188
+  D:
+    scale_omega_by_tau: false
+    center_on_pi: true
+    drop_f1: false
+    slope_shrink: true
+    tc_hurdle_mult: 0.5
+    omega_scale: 1.0
+    selection_spec_id: 06d54586ffd8a1e2
+    selection_ir_va: 0.8527826286566236
+    selection_mean_turnover: 0.29256259562425835
+    selection_eff_dof: 1.1648135083692273
+matched_controls:
+  A_star:
+    lever: omega_scale
+    omega_scale: 0.35226946514731017
+    tc_hurdle_mult: 1.0
+    selection_spec_id: 5940c948a686600c
+    selection_achieved_turnover: 0.2742779691581816
+  A_dof:
+    lever: omega_scale
+    omega_scale: 11.039991779173976
+    tc_hurdle_mult: 1.0
+    selection_spec_id: a827ba704421b876
+    selection_achieved_dof: 0.17910507200673784
+cost_model:
+  primary_bp: 10.0
+  backward_sensitivity_bp:
+  - 25.0
+  - 50.0
+placebo_design:
+  backward_step: 1
+  other_windows_step: 1
+  min_shift_weekly: 26
+  min_shift_monthly: 6
+  min_shift_quarterly: 2
+bootstrap:
+  method: stationary_politis_romano
+  n_boot: 10000
+  block_length_rule: politis_white_2004_patton_2009
+  ci_and_p_from_same_uncentred_draws: true
+  seed: 0
+backward_subperiods:
+- name: 1965-1976
+  start: '1965-01-04'
+  end: '1976-12-31'
+- name: 1977-1988
+  start: '1977-01-03'
+  end: '1988-12-30'
+- name: 1989-1999
+  start: '1989-01-03'
+  end: '1999-12-31'
+crash_window_rule:
+  drawdown_threshold: -0.2
+  high_lookback_weeks: 52
+  post_trough_extension_weeks: 26
+  market_series: F-F_Research_Data_Factors_daily (Mkt-RF + RF)
+windows:
+  SELECTION:
+    start: '2000-01-03'
+    end: '2009-12-31'
+    locked: false
+  BACKWARD:
+    start: '1965-01-04'
+    end: '1999-12-31'
+    locked: true
+  RETEST:
+    start: '2010-01-04'
+    end: '2024-12-31'
+    locked: true
+  FORWARD:
+    start: '2025-01-02'
+    end: '2026-09-30'
+    locked: true
+pre_registered_hypotheses: '- H0-F (primary, forecast level). The frozen forecaster''s
+  asset and factor forecasts beat the benchmark forecast defined in the M4 design,
+  as implemented in `src/evaluation.py`. The test is date-clustered Clark–West, one-sided,
+  p < 0.05, run separately in each window. Diebold–Mariano statistics are tabulated
+  as well.
+
+  - H1 (primary, portfolio level, decided on the BACKWARD window). Observed ΔIR(B−A)
+  exceeds the 95th percentile of the full circular-shift placebo distribution.
+
+  - H1-C (required before claiming that factor structure matters). IR(VA) of Cell
+  B minus IR(VA) of A* exceeds the 95th percentile of that contrast''s own placebo
+  distribution. A* is the turnover-matched asset-view control frozen in WP3.5.
+
+  - H1b (secondary). Each cell''s IR(VA) exceeds the 95th percentile of that cell''s
+  own placebo distribution.
+
+  - H2 (exploratory). The cross cells C and D, as defined in the M4 design report.
+
+  - H3 (exploratory). The value added of factor views is concentrated in rebound periods
+  after crashes (the mechanism in Daniel and Moskowitz 2016), with crash windows defined
+  by the rule in WP8.3.
+
+
+  A positive H1 claim also requires robustness conditions, all declared in advance:
+
+
+  - ΔIR minus the placebo mean is positive in at least two of the three BACKWARD sub-periods
+  (1965–1976, 1977–1988, 1989–1999).
+
+  - Dropping any single calendar year leaves ΔIR above the placebo median.
+
+  - ΔIR stays positive after the rule-defined crash windows are removed.'
+raw_inputs_sha256:
+  30_Industry_Portfolios_daily_CSV.zip: e9278f00793c8b6d59f2ef6fd813af97d02ec601bfe8a835b111c6b65c1b24c6
+  30_Industry_Portfolios_CSV.zip: 0d98de64bf37979080834b4d6809fee9b7882f64d823f3881d61593241633c11
+  49_Industry_Portfolios_daily_CSV.zip: b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520
+  49_Industry_Portfolios_CSV.zip: d1a3b0b9896e1e633ed2aa85e24ca144d7998f8ab2ff344e2379383ebeb7b836
+  F-F_Research_Data_Factors_daily_CSV.zip: 96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89
+  F-F_Research_Data_5_Factors_2x3_daily_CSV.zip: e58577223032aa45071a46686f7068900c371b516c9eb04e28e974c34264f84f
+  F-F_Momentum_Factor_daily_CSV.zip: e56d5bc845544e2993e77353b12c611cfce3149ef754f9b59fc67904ddadd369
+  25_Portfolios_5x5_Daily_CSV.zip: 820936bd308756c3f66afbb211c9a2a929fed5f8fcf6253fc8a1dfbe2f7c7276
+  FRED_DTB3.csv: 9a210107b9fb75fadb8432ee0117d3b7d8bf2892dea881b1abca51db19e81e1c
