@@ -26,3 +26,5 @@ report_pub/*.toc
 .venv/
 .pytest_cache/
 *.log
+
+report_pub/*.spl
