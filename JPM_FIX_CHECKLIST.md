@@ -42,7 +42,7 @@ drops it. Status values: DONE, TODO, DEFERRED (owner decision pending), OWNER
 | # | Fix | Status | Notes |
 |---|-----|--------|-------|
 | C1 | Code URL github.com/sgrg1902/factor-bl must be live at submission | OWNER | Owner: the other repo will be updated. Keep URL. |
-| C2 | Zenodo archive promised at submission must exist | OWNER | Deposit at submission. |
+| C2 | Zenodo archive promise | DONE | Owner: no Zenodo for now. Promise removed; paper points to GitHub only. |
 | C3 | AI disclosure sentence | DONE | Owner: keep as written. |
 | C4 | One name for Factors 2 and 3 ("industry-rotation factors") across takeaways, text and Exhibit 5 figure | DONE | "industry-rotation factors" in text; Exhibit 5 figure relabelled and regenerated. |
 | C5 | State expanding historical-mean start date (January 1955) | DONE | January 1955 start stated in Exhibit 1 note, forecast-evidence text, and overlay note. |
