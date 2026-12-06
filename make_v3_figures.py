@@ -158,7 +158,7 @@ def fig3_transmission_chain() -> Path:
     # Panel A: Per-factor OOS R^2 vs causal historical mean (Ridge on BACKWARD)
     ax = axes[0]
     rf = bw12["forecasts_wp12"]["ridge"]["per_factor"]
-    cats = ["Factor 1\n(Market)", "Factor 2\n(Style/Ind.)", "Factor 3\n(Style/Ind.)"]
+    cats = ["Factor 1\n(Market)", "Factor 2\n(Industry rotation)", "Factor 3\n(Industry rotation)"]
     vals_hm = [rf["F1"]["r2_hm_pct"], rf["F2"]["r2_hm_pct"], rf["F3"]["r2_hm_pct"]]
     vals_z = [rf["F1"]["r2_zero_pct"], rf["F2"]["r2_zero_pct"], rf["F3"]["r2_zero_pct"]]
     x = np.arange(len(cats))
