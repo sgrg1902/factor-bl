@@ -27,7 +27,7 @@ import pandas as pd
 
 matplotlib.rcParams["pdf.fonttype"] = 42
 matplotlib.rcParams["ps.fonttype"] = 42
-matplotlib.rcParams["font.family"] = "DejaVu Sans"
+matplotlib.rcParams["font.family"] = "DejaVu Serif"
 matplotlib.rcParams["font.size"] = 8.5
 matplotlib.rcParams["axes.titlesize"] = 9.0
 matplotlib.rcParams["axes.labelsize"] = 8.2
@@ -81,9 +81,16 @@ def fig1_spec_curve() -> Path:
         ax.axvline(pl_mean, color="#d62728", lw=1.1, ls="--", label=f"Placebo mean ({pl_mean:+.2f})")
 
         for i, row in sub.iterrows():
-            ax.plot([row["ci_low"], row["ci_high"]], [i, i], color=colors[i], lw=1.1, alpha=0.85)
-            ax.scatter(row["delta_ir_BA"], i, color=colors[i], s=26, zorder=3,
-                       marker="D" if row["variant"] == "horizon_h63" else "o")
+            is_sig = bool(sig.iloc[i])
+            is_base = row["variant"] == "horizon_h63"
+            col = "#004c97" if is_sig else "#444444"
+            ax.plot([row["ci_low"], row["ci_high"]], [i, i], color=col, lw=1.2 if is_sig else 1.0, alpha=0.9)
+            if is_base:
+                ax.scatter(row["delta_ir_BA"], i, fc="#b22222", ec="#111111", lw=0.8, s=38, zorder=4, marker="D")
+            elif is_sig:
+                ax.scatter(row["delta_ir_BA"], i, fc="#004c97", ec="#111111", lw=0.7, s=34, zorder=3, marker="s")
+            else:
+                ax.scatter(row["delta_ir_BA"], i, fc="white", ec="#333333", lw=1.0, s=28, zorder=3, marker="o")
 
         ax.set_yticks(y)
         ax.set_yticklabels([pretty.get(v, v) for v in sub["variant"]], fontsize=7.2)
@@ -121,11 +128,11 @@ def fig2_placebo_distributions() -> Path:
          "RETEST: ΔIR(B−A)\n(asymmetric centring, 57 shifts)"),
     ]
     for ax, series, summ, title in panels:
-        ax.hist(series.dropna(), bins=16, color="#b0c4de", edgecolor="#4a6b8a", alpha=0.85)
+        ax.hist(series.dropna(), bins=16, color="#c6d4e1", edgecolor="#3b536b", alpha=0.9)
         ax.axvline(0.0, color="#666666", lw=0.8, ls=":")
-        ax.axvline(summ["mean"], color="#2ca02c", lw=1.3, ls="--", label=f"Mean ({summ['mean']:+.2f})")
-        ax.axvline(summ["p95"], color="#ff7f0e", lw=1.3, ls="-.", label=f"95th pct ({summ['p95']:+.2f})")
-        ax.axvline(summ["observed"], color="#d62728", lw=1.8, ls="-", label=f"Observed ({summ['observed']:+.2f})")
+        ax.axvline(summ["mean"], color="#1b7837", lw=1.4, ls="--", label=f"Mean ({summ['mean']:+.2f})")
+        ax.axvline(summ["p95"], color="#d95f02", lw=1.4, ls="-.", label=f"95th pct ({summ['p95']:+.2f})")
+        ax.axvline(summ["observed"], color="#b22222", lw=2.0, ls="-", label=f"Observed ({summ['observed']:+.2f})")
         ax.xaxis.set_major_locator(MaxNLocator(4))
         ax.tick_params(axis="x", labelsize=7.5)
         ax.set_title(title, fontweight="bold", fontsize=8.3)
@@ -156,8 +163,8 @@ def fig3_transmission_chain() -> Path:
     vals_z = [rf["F1"]["r2_zero_pct"], rf["F2"]["r2_zero_pct"], rf["F3"]["r2_zero_pct"]]
     x = np.arange(len(cats))
     w = 0.34
-    ax.bar(x - w / 2, vals_z, width=w, color="#4a6b8a", label=r"OOS $R^2$ vs. zero")
-    ax.bar(x + w / 2, vals_hm, width=w, color="#d62728", alpha=0.85, label=r"OOS $R^2$ vs. historical mean")
+    ax.bar(x - w / 2, vals_z, width=w, color="#1f4e79", edgecolor="#111111", lw=0.6, label=r"OOS $R^2$ vs. zero")
+    ax.bar(x + w / 2, vals_hm, width=w, color="#d95f02", edgecolor="#111111", lw=0.6, hatch="///", alpha=0.9, label=r"OOS $R^2$ vs. historical mean")
     ax.axhline(0.0, color="#222222", lw=0.8)
     for i, (vz, vh) in enumerate(zip(vals_z, vals_hm)):
         ax.text(i - w / 2, vz + (0.6 if vz >= 0 else -1.5), f"{vz:+.1f}%", ha="center", fontsize=6.8)
@@ -178,8 +185,8 @@ def fig3_transmission_chain() -> Path:
     beta_va = [bd[c]["beta_timing_bps_yr"] for c in cells]
     res_net = [bd[c]["resid_net_bps_yr"] for c in cells]
     xc = np.arange(len(cells))
-    ax2.bar(xc - w / 2, beta_va, width=w, color="#1f77b4", label="Market beta-timing VA")
-    ax2.bar(xc + w / 2, res_net, width=w, color="#ff7f0e", alpha=0.9, label="Beta-neutral residual VA (net)")
+    ax2.bar(xc - w / 2, beta_va, width=w, color="#1f4e79", edgecolor="#111111", lw=0.6, label="Market beta-timing VA")
+    ax2.bar(xc + w / 2, res_net, width=w, color="#f0a202", edgecolor="#111111", lw=0.6, hatch="///", alpha=0.9, label="Beta-neutral residual VA (net)")
     ax2.axhline(0.0, color="#222222", lw=0.8)
     ax2.set_xticks(xc)
     ax2.set_xticklabels(clabels, fontsize=7.0)
@@ -211,8 +218,8 @@ def fig4_yearly_va_and_crashes() -> Path:
         va_b = [yb[str(y)] for y in yrs]
         x = np.arange(len(yrs))
         w = 0.38
-        ax.bar(x - w / 2, va_a, width=w, color="#6c757d", alpha=0.85, label="Cell A (asset views)")
-        ax.bar(x + w / 2, va_b, width=w, color="#1f77b4", alpha=0.9, label="Cell B (factor views)")
+        ax.bar(x - w / 2, va_a, width=w, color="#ced4da", edgecolor="#333333", lw=0.5, hatch="///", label="Cell A (asset views)")
+        ax.bar(x + w / 2, va_b, width=w, color="#1f4e79", edgecolor="#111111", lw=0.5, label="Cell B (factor views)")
         ax.axhline(0.0, color="#222222", lw=0.8)
         step = 3 if len(yrs) > 20 else 1
         ax.set_xticks(x[::step])

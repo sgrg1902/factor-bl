@@ -295,13 +295,13 @@ def main() -> None:
         "chronos_bolt_small": "Chronos-Bolt$^{\\dagger}$",
     }
 
-    # Table 1: Forecast tests against BOTH zero and causal historical mean + cross-sectional asset IC
+    # Exhibit 1: Forecast tests against BOTH zero and causal historical mean + cross-sectional asset IC
     t1_lines = [
-        "\\begin{table}[t]",
+        "\\begin{table}[htbp]",
         "\\centering",
-        "\\caption{Quarterly ($h=63$) out-of-sample forecast accuracy against both the pre-registered zero benchmark ($R^2_0$, $p_0$) and a causal expanding historical-mean benchmark ($R^2_{\\text{HM}}$, $p_{\\text{HM}}$, \\citealp{WelchGoyal2008}), alongside mean per-quarter cross-sectional IC across the 30 industries ($\\text{IC}_{\\text{CS}}$). All $p$-values are one-sided date-clustered Clark--West statistics. $^{\\dagger}$TS-JEPA and Chronos-Bolt carry no weight in \\textsc{BACKWARD} claims.}",
+        "\\caption{Quarterly ($h=63$) Out-of-Sample Forecast Accuracy and Cross-Sectional Ranking Power}",
         "\\label{tab:forecasts}",
-        "\\scriptsize",
+        "\\fontsize{9}{10.8}\\selectfont",
         "\\setlength{\\tabcolsep}{3.0pt}",
         "\\begin{tabular}{@{}l rrrrr rrr@{}}",
         "\\toprule",
@@ -309,13 +309,13 @@ def main() -> None:
         "\\cmidrule(lr){2-6}\\cmidrule(lr){7-9}",
         "Forecaster & $R^2_0$ (\\%) & $p_0$ & $R^2_{\\text{HM}}$ (\\%) & $p_{\\text{HM}}$ & $\\text{IC}_{\\text{CS}}$ ($t$) & $R^2_0$ (\\%) & $R^2_{\\text{HM}}$ (\\%) & $p_{\\text{HM}}$ \\\\",
         "\\midrule",
-        "\\multicolumn{9}{@{}l}{\\textit{Panel A: \\textsc{BACKWARD} (1965--1999, 139 quarters, confirmatory)}} \\\\",
+        "\\multicolumn{9}{@{}l}{\\textit{Panel A: BACKWARD (1965--1999, 139 quarters, confirmatory)}} \\\\",
     ]
     for w_idx, (wobj, w12obj) in enumerate(((bw, bw12), (rt, rt12))):
         if w_idx == 1:
             t1_lines += [
                 "\\midrule",
-                "\\multicolumn{9}{@{}l}{\\textit{Panel B: \\textsc{RETEST} (2010--2024, 59 quarters, exploratory re-test)}} \\\\",
+                "\\multicolumn{9}{@{}l}{\\textit{Panel B: RETEST (2010--2024, 59 quarters, exploratory re-test)}} \\\\",
             ]
         for m in ("ridge", "lstm", "patch_itransformer", "sys1_dist", "df_bl", "ts_jepa", "chronos_bolt_small"):
             fa_z = wobj["forecast_tests"]["asset"] if m == "ridge" else wobj["secondary_forecasters"][m]["forecast"]["asset"]
@@ -328,9 +328,14 @@ def main() -> None:
                 f"{cs['mean']:+.3f} ({cs['t_stat']:+.2f}) & "
                 f"{ff_z['oos_r2_pct']:+.2f} & {fw12['factor_r2_hm_pct']:+.2f} & {_fmt_p(fw12['factor_cw_p_hm'])} \\\\"
             )
-    t1_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    t1_lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\par\\vspace{3pt}\\begin{minipage}{\\linewidth}\\fontsize{9}{10.5}\\selectfont\\textit{Notes:} Out-of-sample $R^2$ and one-sided date-clustered Clark--West $p$-values are reported against the pre-registered zero benchmark ($R^2_0, p_0$) and a causal expanding historical mean ($R^2_{\\text{HM}}, p_{\\text{HM}}$; \\citealp{WelchGoyal2008}). $\\text{IC}_{\\text{CS}}$ is the mean per-quarter cross-sectional correlation across 30 industries ($t$-statistic in parentheses). Italic lines denote panel headers. $^{\\dagger}$TS-JEPA and Chronos-Bolt carry no weight in \\textsc{BACKWARD} claims. \\textit{Source:} Authors' calculations using Kenneth R.\\ French Data Library and FRED (DTB3).\\end{minipage}",
+        "\\end{table}",
+    ]
 
-    # Table 2: Confirmatory portfolio results (single-spec_id verified)
+    # Exhibit 2: Confirmatory portfolio results (single-spec_id verified)
     cell_labels = {
         "A": "Cell A (asset views)",
         "B": "Cell B (factor views)",
@@ -340,17 +345,17 @@ def main() -> None:
         "A_dof": "Control $A_{\\text{DoF}}$ (ex-ante DoF)",
     }
     t2_lines = [
-        "\\begin{table}[t]",
+        "\\begin{table}[htbp]",
         "\\centering",
-        "\\caption{Confirmatory portfolio value added (VA, net of 10 bp one-way costs) relative to each cell's neutral control under the frozen quarterly Ridge pipeline. Every row draws all columns from a single specification identifier in the registry. Ex-ante controls $A^*$ and $A_{\\text{DoF}}$ use $\\Omega$ scales frozen on 2000--2009; ex-post turnover-matched controls appear in Table~\\ref{tab:matched}.}",
+        "\\caption{Confirmatory Portfolio Value Added Under the Frozen Quarterly Ridge Pipeline}",
         "\\label{tab:portfolio}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\fontsize{9}{10.8}\\selectfont",
+        "\\setlength{\\tabcolsep}{2.2pt}",
         "\\begin{tabular}{@{}l rrrrr rrrrr@{}}",
         "\\toprule",
         " & \\multicolumn{5}{c}{\\textsc{BACKWARD} (1965--1999, 139 qtrs)} & \\multicolumn{5}{c}{\\textsc{RETEST} (2010--2024, 59 qtrs)} \\\\",
         "\\cmidrule(lr){2-6}\\cmidrule(lr){7-11}",
-        "Cell & Sharpe & IR(VA) & VA (bp/y) & Turn. & DoF & Sharpe & IR(VA) & VA (bp/y) & Turn. & DoF \\\\",
+        "Cell & Shp. & IR(VA) & VA & Turn. & DoF & Shp. & IR(VA) & VA & Turn. & DoF \\\\",
         "\\midrule",
     ]
     for c in ("A", "B", "C", "D", "A_star", "A_dof"):
@@ -365,23 +370,24 @@ def main() -> None:
         )
     t2_lines += [
         "\\midrule",
-        f"$\\Delta\\mathrm{{IR}}(\\mathrm{{B}}-\\mathrm{{A}})$ (obs / placebo mean) & \\multicolumn{{5}}{{c}}{{{bw['contrasts_bootstrap']['delta_ir_BA']['delta_ir']:+.3f} [{bw['contrasts_bootstrap']['delta_ir_BA']['ci_low']:+.2f}, {bw['contrasts_bootstrap']['delta_ir_BA']['ci_high']:+.2f}] / {bw['placebo']['delta_ir_BA']['mean']:+.3f} (pct {bw['placebo']['delta_ir_BA']['percentile']:.1f}\\%)}} & "
-        f"\\multicolumn{{5}}{{c}}{{{rt['contrasts_bootstrap']['delta_ir_BA']['delta_ir']:+.3f} [{rt['contrasts_bootstrap']['delta_ir_BA']['ci_low']:+.2f}, {rt['contrasts_bootstrap']['delta_ir_BA']['ci_high']:+.2f}] / {rt['placebo']['delta_ir_BA']['mean']:+.3f} (pct {rt['placebo']['delta_ir_BA']['percentile']:.1f}\\%)}} \\\\",
-        f"$\\Delta\\mathrm{{IR}}(\\mathrm{{B}}-A^*)$ (obs / placebo mean) & \\multicolumn{{5}}{{c}}{{{bw['contrasts_bootstrap']['delta_ir_BAstar']['delta_ir']:+.3f} [{bw['contrasts_bootstrap']['delta_ir_BAstar']['ci_low']:+.2f}, {bw['contrasts_bootstrap']['delta_ir_BAstar']['ci_high']:+.2f}] / {bw['placebo']['delta_ir_BAstar']['mean']:+.3f} (pct {bw['placebo']['delta_ir_BAstar']['percentile']:.1f}\\%)}} & "
-        f"\\multicolumn{{5}}{{c}}{{{rt['contrasts_bootstrap']['delta_ir_BAstar']['delta_ir']:+.3f} [{rt['contrasts_bootstrap']['delta_ir_BAstar']['ci_low']:+.2f}, {rt['contrasts_bootstrap']['delta_ir_BAstar']['ci_high']:+.2f}] / {rt['placebo']['delta_ir_BAstar']['mean']:+.3f} (pct {rt['placebo']['delta_ir_BAstar']['percentile']:.1f}\\%)}} \\\\",
+        f"$\\Delta\\mathrm{{IR}}(\\mathrm{{B}}-\\mathrm{{A}})$ (obs / pl.) & \\multicolumn{{5}}{{c}}{{{bw['contrasts_bootstrap']['delta_ir_BA']['delta_ir']:+.3f} [{bw['contrasts_bootstrap']['delta_ir_BA']['ci_low']:+.2f}, {bw['contrasts_bootstrap']['delta_ir_BA']['ci_high']:+.2f}] / {bw['placebo']['delta_ir_BA']['mean']:+.3f} ({bw['placebo']['delta_ir_BA']['percentile']:.1f}\\%)}} & "
+        f"\\multicolumn{{5}}{{c}}{{{rt['contrasts_bootstrap']['delta_ir_BA']['delta_ir']:+.3f} [{rt['contrasts_bootstrap']['delta_ir_BA']['ci_low']:+.2f}, {rt['contrasts_bootstrap']['delta_ir_BA']['ci_high']:+.2f}] / {rt['placebo']['delta_ir_BA']['mean']:+.3f} ({rt['placebo']['delta_ir_BA']['percentile']:.1f}\\%)}} \\\\",
+        f"$\\Delta\\mathrm{{IR}}(\\mathrm{{B}}-A^*)$ (obs / pl.) & \\multicolumn{{5}}{{c}}{{{bw['contrasts_bootstrap']['delta_ir_BAstar']['delta_ir']:+.3f} [{bw['contrasts_bootstrap']['delta_ir_BAstar']['ci_low']:+.2f}, {bw['contrasts_bootstrap']['delta_ir_BAstar']['ci_high']:+.2f}] / {bw['placebo']['delta_ir_BAstar']['mean']:+.3f} ({bw['placebo']['delta_ir_BAstar']['percentile']:.1f}\\%)}} & "
+        f"\\multicolumn{{5}}{{c}}{{{rt['contrasts_bootstrap']['delta_ir_BAstar']['delta_ir']:+.3f} [{rt['contrasts_bootstrap']['delta_ir_BAstar']['ci_low']:+.2f}, {rt['contrasts_bootstrap']['delta_ir_BAstar']['ci_high']:+.2f}] / {rt['placebo']['delta_ir_BAstar']['mean']:+.3f} ({rt['placebo']['delta_ir_BAstar']['percentile']:.1f}\\%)}} \\\\",
         "\\bottomrule",
         "\\end{tabular}",
+        "\\par\\vspace{3pt}\\begin{minipage}{\\linewidth}\\fontsize{9}{10.5}\\selectfont\\textit{Notes:} Net value added (VA, in bps/yr) and its annualised information ratio IR(VA) are measured net of 10 bp one-way trading costs relative to each cell's neutral control ($Q = P\\Pi$). Shp.\\ is net annualised Sharpe ratio; Turn.\\ is mean one-way quarterly turnover; DoF is posterior effective degrees of freedom. Contrast rows show observed $\\Delta\\mathrm{IR}$ with 95\\% stationary-bootstrap bounds, followed by the circular-shift placebo mean and observed percentile. Ex-ante controls $A^*$ and $A_{\\text{DoF}}$ use $\\Omega$ scales frozen on 2000--2009; ex-post turnover-matched controls appear in Exhibit~\\ref{tab:matched}. \\textit{Source:} Authors' calculations using Kenneth R.\\ French Data Library and FRED (DTB3).\\end{minipage}",
         "\\end{table}",
     ]
 
-    # Table 2b: Clean journal-formatted pre-registered decision table (replaces raw script printout)
+    # Exhibit 4: Clean journal-formatted pre-registered decision table
     t2b_lines = [
-        "\\begin{table}[t]",
+        "\\begin{table}[htbp]",
         "\\centering",
-        "\\caption{Pre-registered confirmatory decision scorecard on \\textsc{BACKWARD} (1965--1999, frozen quarterly Ridge pipeline, SHA-256 \\texttt{\\FreezeShaShort}\\ldots). Raw automated script output is archived in the replication repository.}",
+        "\\caption{Pre-Registered Confirmatory Decision Scorecard on \\textsc{BACKWARD} (1965--1999)}",
         "\\label{tab:verdict}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{4.0pt}",
+        "\\fontsize{9}{10.8}\\selectfont",
+        "\\setlength{\\tabcolsep}{3.5pt}",
         "\\begin{tabular}{@{}ll r r l@{}}",
         "\\toprule",
         "Test & Pre-registered decision criterion & Observed & Threshold & Result \\\\",
@@ -396,28 +402,29 @@ def main() -> None:
         f"Ex-crash check & $\\Delta\\mathrm{{IR}}(\\mathrm{{B}}-\\mathrm{{A}}) > 0$ excluding crash windows & ${bw['crash_analysis']['delta_ir_BA_ex_crash']:+.3f}$ & $> 0.000$ & Pass \\\\",
         "\\bottomrule",
         "\\end{tabular}",
+        "\\par\\vspace{3pt}\\begin{minipage}{\\linewidth}\\fontsize{9}{10.5}\\selectfont\\textit{Notes:} Results evaluate the frozen quarterly Ridge pipeline (configuration SHA-256 \\texttt{\\FreezeShaShort}\\ldots) on the untouched 1965--1999 pre-sample window. Raw automated script output is archived in the replication repository. \\textit{Source:} Authors' calculations using Kenneth R.\\ French Data Library and FRED (DTB3).\\end{minipage}",
         "\\end{table}",
     ]
 
-    # Table 3: Corrected Fundamental-Law Breadth + Beta-Timing VA Decomposition (WP12.1 & WP12.2)
+    # Exhibit 6: Corrected Fundamental-Law Breadth + Beta-Timing VA Decomposition
     t3_lines = [
-        "\\begin{table}[t]",
+        "\\begin{table}[htbp]",
         "\\centering",
-        "\\caption{Corrected fundamental-law and beta-timing decomposition on \\textsc{BACKWARD} (1965--1999) and \\textsc{RETEST} (2010--2024). Annualised breadth equals independent views $\\times 4$ ($K\\times 4 = 12.0$ for factor views; average 30-industry correlation effective rank $N_{\\text{eff}}\\times 4 = 10.8$ on \\textsc{BACKWARD} and $10.2$ on \\textsc{RETEST} for asset views). Posterior effective degrees of freedom (DoF) are reported separately as Bayesian shrinkage intensity. Realised VA is split into market beta timing ($\\Delta\\beta_t \\cdot r_{\\text{mkt},t+1}$) and beta-neutral cross-sectional residual VA.}",
+        "\\caption{Fundamental-Law Breadth and Market Beta-Timing Decomposition}",
         "\\label{tab:fundlaw}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{2.8pt}",
+        "\\fontsize{9}{10.8}\\selectfont",
+        "\\setlength{\\tabcolsep}{2.2pt}",
         "\\begin{tabular}{@{}l rrrrr rrrr@{}}",
         "\\toprule",
-        "Cell & Post. IC & TC & BR (/yr) & DoF & $|\\Delta\\beta|$ & $\\text{VA}_{\\beta}$ (bp/y) & $\\text{IR}_{\\beta}$ & $\\text{VA}_{\\text{res,net}}$ & $\\text{IR}_{\\text{res,net}}$ \\\\",
+        "Cell & Post. IC & TC & BR & DoF & $|\\Delta\\beta|$ & $\\text{VA}_{\\beta}$ & $\\text{IR}_{\\beta}$ & $\\text{VA}_{\\text{res}}$ & $\\text{IR}_{\\text{res}}$ \\\\",
         "\\midrule",
-        "\\multicolumn{10}{@{}l}{\\textit{Panel A: \\textsc{BACKWARD} (1965--1999, confirmatory)}} \\\\",
+        "\\multicolumn{10}{@{}l}{\\textit{Panel A: BACKWARD (1965--1999, confirmatory)}} \\\\",
     ]
     for w_idx, (wobj, w12obj) in enumerate(((bw, bw12), (rt, rt12))):
         if w_idx == 1:
             t3_lines += [
                 "\\midrule",
-                "\\multicolumn{10}{@{}l}{\\textit{Panel B: \\textsc{RETEST} (2010--2024, exploratory re-test)}} \\\\",
+                "\\multicolumn{10}{@{}l}{\\textit{Panel B: RETEST (2010--2024, exploratory re-test)}} \\\\",
             ]
         for c in ("A", "B", "C", "D", "A_star", "A_dof"):
             fl = wobj["fundamental_law"][c]
@@ -429,27 +436,32 @@ def main() -> None:
                 f"{bd['mean_abs_active_beta']:.3f} & {bd['beta_timing_bps_yr']:+.1f} & "
                 f"{bd['beta_timing_ir']:+.3f} & {bd['resid_net_bps_yr']:+.1f} & {bd['resid_net_ir']:+.3f} \\\\"
             )
-    t3_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    t3_lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\par\\vspace{3pt}\\begin{minipage}{\\linewidth}\\fontsize{9}{10.5}\\selectfont\\textit{Notes:} Annualised breadth (BR, bets/yr) equals independent views $\\times 4$: $12.0$ for three orthogonal factors, and average 30-industry correlation effective rank $N_{\\text{eff}}\\times 4 = 10.8$ (\\textsc{BACKWARD}) or $10.2$ (\\textsc{RETEST}) for asset views. Posterior effective degrees of freedom (DoF) measure Bayesian view shrinkage separately. Realised VA is split into market beta timing ($\\text{VA}_{\\beta}$, bps/yr, equal to $\\Delta\\beta_t \\cdot r_{\\text{mkt},t+1}$) and beta-neutral net residual VA ($\\text{VA}_{\\text{res}}$, bps/yr) with corresponding annualised IRs. Italic lines denote panel headers. \\textit{Source:} Authors' calculations using Kenneth R.\\ French Data Library and FRED (DTB3).\\end{minipage}",
+        "\\end{table}",
+    ]
 
-    # Table 4 (Main text): Matched-centring & Ex-post turnover-matched controls (WP12.4 & WP12.5)
+    # Exhibit 7: Matched-centring & Ex-post turnover-matched controls
     t4_mc_lines = [
-        "\\begin{table}[t]",
+        "\\begin{table}[htbp]",
         "\\centering",
-        "\\caption{Exploratory post-freeze matched-centring and ex-post turnover-matched comparisons on \\textsc{BACKWARD} (1965--1999) and \\textsc{RETEST} (2010--2024). Matching centring removes the $+0.412$ zero-skill placebo head start on \\textsc{RETEST}, and matching Cell A's turnover ex post confirms that factor views do not outperform asset views in either window.}",
+        "\\caption{Post-Freeze Matched-Centring and Ex-Post Turnover-Matched Comparisons}",
         "\\label{tab:matched}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\fontsize{9}{10.8}\\selectfont",
+        "\\setlength{\\tabcolsep}{2.5pt}",
         "\\begin{tabular}{@{}l rrr rrr r@{}}",
         "\\toprule",
-        "Comparison & Turn.$_A$ & Turn.$_B$ & $\\mathrm{IR}_A$ & $\\mathrm{IR}_B$ & $\\Delta\\mathrm{IR}$ ($p_{\\text{boot}}$) & Pl. mean & Pl. pct ($p_{\\text{emp}}$) \\\\",
+        "Comparison & Turn.$_A$ & Turn.$_B$ & $\\mathrm{IR}_A$ & $\\mathrm{IR}_B$ & $\\Delta\\mathrm{IR}$ ($p_{\\text{boot}}$) & Pl.\\ mean & Pl.\\ pct ($p_{\\text{emp}}$) \\\\",
         "\\midrule",
-        "\\multicolumn{8}{@{}l}{\\textit{Panel A: \\textsc{BACKWARD} (1965--1999, 137 circular shifts)}} \\\\",
+        "\\multicolumn{8}{@{}l}{\\textit{Panel A: BACKWARD (1965--1999, 137 circular shifts)}} \\\\",
     ]
     for w_idx, w12obj in enumerate((bw12, rt12)):
         if w_idx == 1:
             t4_mc_lines += [
                 "\\midrule",
-                "\\multicolumn{8}{@{}l}{\\textit{Panel B: \\textsc{RETEST} (2010--2024, 57 circular shifts)}} \\\\",
+                "\\multicolumn{8}{@{}l}{\\textit{Panel B: RETEST (2010--2024, 57 circular shifts)}} \\\\",
             ]
         mc = w12obj["matched_centring"]
         ep = w12obj["expost_turnover_controls"]
@@ -493,9 +505,14 @@ def main() -> None:
                 f"{lbl} & {ta:.3f} & {tb:.3f} & {ira:+.3f} & {irb:+.3f} & "
                 f"{dirv:+.3f} ({pv:.3f}) & {plm_s} & {plp_s} \\\\"
             )
-    t4_mc_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    t4_mc_lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\par\\vspace{3pt}\\begin{minipage}{\\linewidth}\\fontsize{9}{10.5}\\selectfont\\textit{Notes:} Exploratory post-freeze checks align view centring across Cell A (asset views) and Cell B (factor views) and bisect ex-post turnover-matched controls ($A^*_{\\text{ex-post}}$) within 1.5\\% of Cell B's realised turnover in each test sample. Matching centring removes the $+0.412$ zero-skill placebo head start on \\textsc{RETEST}. Italic lines denote panel headers. \\textit{Source:} Authors' calculations using Kenneth R.\\ French Data Library and FRED (DTB3).\\end{minipage}",
+        "\\end{table}",
+    ]
 
-    # Appendix Table A.1: Full 38-row WP6 Robustness Table
+    # Exhibit 10 (Appendix): Full 38-row WP6 Robustness Table
     pretty_var = {
         "horizon_h5": "Weekly ($h=5$)",
         "horizon_h21": "Monthly ($h=21$)",
@@ -522,10 +539,10 @@ def main() -> None:
     t_rob_lines = [
         "\\begin{table}[htbp]",
         "\\centering",
-        "\\caption{Full robustness sweep across all 19 specification variants under the frozen pipeline on \\textsc{BACKWARD} (1965--1999; 49 industries from July 1969) and \\textsc{RETEST} (2010--2024). All $p$-values use 10,000 stationary-bootstrap resamples matching the 95\\% percentile CIs.}",
+        "\\caption{Full Robustness Sweep Across 19 Frozen-Pipeline Variants}",
         "\\label{tab:robustness}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\fontsize{9}{10.8}\\selectfont",
+        "\\setlength{\\tabcolsep}{3.5pt}",
         "\\begin{tabular}{@{}l rrrr rrrr@{}}",
         "\\toprule",
         " & \\multicolumn{4}{c}{\\textsc{BACKWARD} (1965--1999)} & \\multicolumn{4}{c}{\\textsc{RETEST} (2010--2024)} \\\\",
@@ -540,15 +557,20 @@ def main() -> None:
             f"{pretty_var[v]} & {rb['ir_va_A']:+.3f} & {rb['ir_va_B']:+.3f} & {rb['delta_ir_BA']:+.3f} & {rb['p_value']:.3f} & "
             f"{rr['ir_va_A']:+.3f} & {rr['ir_va_B']:+.3f} & {rr['delta_ir_BA']:+.3f} & {rr['p_value']:.3f} \\\\"
         )
-    t_rob_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    t_rob_lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\par\\vspace{3pt}\\begin{minipage}{\\linewidth}\\fontsize{9}{10.5}\\selectfont\\textit{Notes:} Each row varies one design choice around the frozen quarterly Ridge pipeline (49 industries begin July 1969; FF5 + Momentum begins July 1965). All two-sided $p$-values come from 10,000 stationary-bootstrap resamples matching the 95\\% percentile bounds. \\textit{Source:} Authors' calculations using Kenneth R.\\ French Data Library and FRED (DTB3).\\end{minipage}",
+        "\\end{table}",
+    ]
 
-    # Appendix Table A.2: Crash-window episodes
+    # Exhibit 11 (Appendix): Crash-window episodes
     t_cr_lines = [
         "\\begin{table}[htbp]",
         "\\centering",
-        "\\caption{Cumulative value added (bps) across rule-defined market crash and 26-week post-trough rebound episodes (value-weighted market drawdown $\\le -20\\%$ from 52-week high) in \\textsc{BACKWARD} and \\textsc{RETEST}.}",
+        "\\caption{Cumulative Value Added Across Market Crash and 26-Week Post-Trough Rebound Episodes}",
         "\\label{tab:crashes}",
-        "\\scriptsize",
+        "\\fontsize{9}{10.8}\\selectfont",
         "\\setlength{\\tabcolsep}{4.0pt}",
         "\\begin{tabular}{@{}lll r rrrr@{}}",
         "\\toprule",
@@ -562,7 +584,12 @@ def main() -> None:
                 f"{100.0*ep['min_drawdown']:.1f}\\% & {ep['n_periods']} & "
                 f"{ep['va_bps_by_cell']['A']:+.1f} & {ep['va_bps_by_cell']['B']:+.1f} & {ep['va_bps_by_cell']['D']:+.1f} \\\\"
             )
-    t_cr_lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    t_cr_lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\par\\vspace{3pt}\\begin{minipage}{\\linewidth}\\fontsize{9}{10.5}\\selectfont\\textit{Notes:} Crash episodes trigger whenever cumulative value-weighted market wealth falls at least 20\\% below its running 52-week high, extended 26 weeks past the trough. Cumulative value added is measured in basis points net of 10 bp one-way trading costs. \\textit{Source:} Authors' calculations using Kenneth R.\\ French Data Library and FRED (DTB3).\\end{minipage}",
+        "\\end{table}",
+    ]
 
     for fname, lines in (
         ("tab1_forecasts.tex", t1_lines),

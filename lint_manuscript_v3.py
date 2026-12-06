@@ -74,6 +74,11 @@ BANNED_NGRAMS = [
     r"\*\*",
     r"---",
     r"—",
+    # PMR & co-author checks
+    r"Table~\\ref",
+    r"Figure~\\ref",
+    r"\bHaastrup\b",
+    r"Seqaeon/factor-bl",
 ]
 
 
@@ -138,8 +143,9 @@ def main() -> None:
     abs_words = re.findall(r"[A-Za-z0-9.\-+%]+", abs_clean)
     abs_nums = re.findall(r"[+-]?\d+(?:\.\d+)?%?", abs_clean)
     print(f"Abstract: {len(abs_words)} words | {len(abs_nums)} numbers ({abs_nums})")
-    if len(abs_nums) > 5:
-        errors.append(f"[ABSTRACT_NUMS] {len(abs_nums)} numbers (> 5)")
+    # Check abstract length against PMR target (~160 words)
+    if len(abs_words) > 180:
+        errors.append(f"[ABSTRACT_LEN] {len(abs_words)} words (> 180 PMR ceiling)")
 
     if errors:
         print("\nLINTER VIOLATIONS FOUND:")
