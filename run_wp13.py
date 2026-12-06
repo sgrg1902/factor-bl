@@ -417,8 +417,73 @@ def run_pc_stage2() -> None:
     (V3_DIR / "wp13_pc_stage2.json").write_text(json.dumps(out, indent=2))
 
 
+def run_pc_retest() -> None:
+    """Addendum A (commit fc7a0e1): PC-1 Stage 1 and Stage 2 on RETEST."""
+    from src.backtest import run_cell
+    from src.evaluation import bootstrap_delta_ir, information_ratio, value_added
+    from src.placebo import run_placebo_enumeration, summarise_placebo
+    from src.registry import record_backtest_run
+
+    t = time.time()
+    win, h = "RETEST", 21
+    pc1 = pc1_lasso_forecasts(win, h)
+    s1 = cs_ic(pc1["forecast"], pc1["realised"])
+    s1["pass"] = bool(s1["mean_ic"] > 0 and s1["p_one_sided"] < 0.05)
+    print("Stage 1", s1, flush=True)
+
+    t0, t1, panel = window_setup(win)
+    cal = panel.excess.index
+    bases = build_bases(panel, quarter_ends(cal, t0 - pd.DateOffset(months=4), t1), 3, 504)
+    fc = pc1["forecast"]
+    periods = 252.0 / h
+    prm = matched_params(h)
+    va = {}
+    for cell in ("A", "C"):
+        live = run_cell(cell, panel, bases, fc, None, prm, t0, t1)
+        ctrl = run_cell(cell, panel, bases, fc, None, prm, t0, t1,
+                        neutral=True, omega_override=live.omega_path)
+        va[cell] = value_added(live.returns_net, ctrl.returns_net)
+        record_backtest_run(
+            {"family": "wp13", "window": win, "forecaster": "pc1", "horizon": h,
+             "universe": 30, "k_factors": 3, "factor_basis": "pca_full",
+             "scale_omega_by_tau": False, "center_on_pi": True, "drop_f1": False,
+             "slope_shrink": True, "tc_hurdle_mult": 0.0, "cost_bp": 10.0,
+             "omega_scale": 1.0, "long_only": True, "seed": 0, "cell": cell,
+             "is_control": False},
+            pd.DataFrame({"va_net": va[cell],
+                          "turnover": live.turnover.reindex(va[cell].index)}),
+            {"ir_va": float(information_ratio(va[cell], periods=periods))},
+        )
+    boot = bootstrap_delta_ir(va["A"], va["C"], periods=periods)
+    dummy_f = pd.DataFrame(0.0, index=fc.index, columns=["F1", "F2", "F3"])
+    obs, draws = run_placebo_enumeration(
+        panel, bases, fc, dummy_f, {"A": prm, "C": prm}, t0, t1,
+        step=3, contrasts=(("delta_ir_CA", "C", "A"),))
+    draws.to_csv(V3_DIR / "wp13_pc_retest_placebo.csv", index=False)
+    out = {
+        "prereg_commit": "fc7a0e1", "window": win, "horizon": h, "stage1": s1,
+        "stage2": {
+            "ir_va_A": float(information_ratio(va["A"], periods=periods)),
+            "ir_va_C": float(information_ratio(va["C"], periods=periods)),
+            "va_bps_A": float(va["A"].mean() * periods * 1e4),
+            "va_bps_C": float(va["C"].mean() * periods * 1e4),
+            "delta_ir_CA": float(obs["delta_ir_CA"]),
+            "bootstrap": boot,
+            "placebo_delta": summarise_placebo(float(obs["delta_ir_CA"]), draws["delta_ir_CA"]),
+            "placebo_A": summarise_placebo(float(obs["ir_va_A"]), draws["ir_va_A"]),
+            "placebo_C": summarise_placebo(float(obs["ir_va_C"]), draws["ir_va_C"]),
+        },
+        "elapsed_s": time.time() - t,
+    }
+    (V3_DIR / "wp13_pc_retest.json").write_text(json.dumps(out, indent=2))
+    print(json.dumps(out, indent=2))
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "overlay"
+    if mode == "pc_retest":
+        run_pc_retest()
+        sys.exit(0)
     if mode == "overlay":
         run_overlay()
     elif mode == "pc_stage1":
