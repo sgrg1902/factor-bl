@@ -1,0 +1,5 @@
+paradigm,view_arm,n_views,ece,brier,bl_eff_dof,output_tokens_per_rebalance,est_latency_ms_per_rebalance,est_cost_usd_753wk,year_audit_acc,year_audit_pass
+System-One Calibrated (Jev-style Score),"Asset views (N=30, Cell A)",30,0.085874840528723,0.9142313520971964,1.1773481920871223,0,180.0,4.52,0.05046480743691899,True
+Generative LLM 100-Sample MC (Lee et al. 2025),"Asset views (N=30, Cell A)",30,0.2278191113957626,0.9974359279361776,4.18162692020553,600000,45000.0,1129.5,0.05046480743691899,True
+System-One Calibrated (Jev-style Score),"Factor views (K=2 drop-F1, Cell B)",2,0.09610690358075952,0.9163463654456686,0.17010979501494383,0,90.0,0.3,0.07835325365205843,True
+Generative LLM 100-Sample MC (Lee et al. 2025),"Factor views (K=2 drop-F1, Cell B)",2,0.2689392742518272,1.019253519448994,0.6783121232311992,40000,4500.0,75.3,0.07835325365205843,True

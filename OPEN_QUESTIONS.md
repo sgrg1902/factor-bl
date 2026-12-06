@@ -1,0 +1,6 @@
+# Open Questions and Contradictions Log
+
+*(Tracks any discrepancy against `V3_REVISION_PLAN.md` or unresolved design questions. Updated after each work package.)*
+
+- **WP3 (2026-12-03) — Horizon shift from weekly/monthly (V2) to quarterly (`h* = 63`):** Mechanical WP3.4 selection on `SELECTION` (2000–2009) picked `h* = 63` trading days (`mean_AB = +1.003` vs `+0.643` for `h=5` and `+0.468` for `h=21`), whereas V2 focused on `h=5` and `h=21`. In addition, per-cell independent tuning (WP3.4) selected `center_on_pi=False, kappa=1.0` for Cell A (`turnover = 0.156`) and `center_on_pi=True, slope_shrink=True, kappa=0.0` for Cell B (`turnover = 0.277`), meaning Cell A traded *less* than Cell B on `SELECTION` so `A*` scales Cell A's `Omega` down (`0.3523`). Neither item contradicts the plan — both are direct, unedited consequences of the mechanical rules in WP3.4–WP3.5. Both `h=5` and `h=21` remain fully evaluated in WP6 robustness.
+- **WP3 (2026-12-03) — `FORWARD` window length at `h* = 63`:** Over the 21-month `FORWARD` window (`2025-01-02` to `2026-09-30`), quarterly rebalancing yields ~7 periods (`< 2 * min_shift + 2 = 6`? Wait: `min_shift = 2` for `h=63`, so `n_fc_obs = 7 > 6` permits ~3 shifts at best; per Section 2.2, `FORWARD` carries zero decision weight and is reported descriptively only).

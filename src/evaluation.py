@@ -129,24 +129,48 @@ def stationary_bootstrap_indices(n: int, mean_block: float,
     return idx[0] if n_paths == 1 else idx
 
 
-def bootstrap_delta_ir(va_a: pd.Series, va_b: pd.Series,
-                       n_boot: int = 5000, mean_block: float = 10.0,
-                       seed: int = 0) -> dict[str, float]:
-    """Paired bootstrap interval and two-sided p-value for ``dIR``.
+def optimal_stationary_block_length(series: np.ndarray,
+                                    min_block: float = 1.0,
+                                    max_frac: float = 0.25) -> float:
+    """Politis-White (2004) / Patton-Politis-White (2009) optimal average block
+    length for the stationary bootstrap via ``arch.bootstrap.optimal_block_length``."""
+    x = np.asarray(series, dtype=float)
+    x = x[np.isfinite(x)]
+    if len(x) < 10 or np.std(x) <= 1e-15:
+        return min_block
+    from arch.bootstrap import optimal_block_length
+    res = optimal_block_length(x)
+    b_sb = float(res["stationary"].iloc[0])
+    if not np.isfinite(b_sb):
+        b_sb = min_block
+    return float(np.clip(b_sb, min_block, max(min_block, max_frac * len(x))))
 
-    The two value-added series are resampled with the *same* index path, which
-    preserves their contemporaneous correlation -- they are driven by the same
-    market weeks, so resampling them independently would overstate the
-    uncertainty of their difference.
+
+def bootstrap_delta_ir(va_a: pd.Series, va_b: pd.Series,
+                       n_boot: int = 10000,
+                       mean_block: float | None = None,
+                       seed: int = 0,
+                       periods: float = PERIODS_PER_YEAR) -> dict[str, float]:
+    """Paired stationary-bootstrap CI and two-sided p-value for ``dIR``.
+
+    Both the 95% percentile interval and the two-sided p-value are computed from
+    the exact same uncentred bootstrap draws so ``p_value < 0.05`` holds if and
+    only if the 95% CI excludes zero.  When ``mean_block is None``, the average
+    block length is chosen automatically by ``optimal_stationary_block_length``
+    on ``va_b - va_a`` and recorded in the return dictionary.
     """
     both = pd.concat([va_a.rename("a"), va_b.rename("b")], axis=1).dropna()
     a, b = both["a"].to_numpy(), both["b"].to_numpy()
     n = len(a)
-    if n < 20:
+    if n < 10:
         return {"delta_ir": float("nan"), "ci_low": float("nan"),
-                "ci_high": float("nan"), "p_value": float("nan"), "n": n}
+                "ci_high": float("nan"), "p_value": float("nan"),
+                "se": float("nan"), "mean_block": float("nan"), "n": n}
 
-    scale = np.sqrt(PERIODS_PER_YEAR)
+    if mean_block is None:
+        mean_block = optimal_stationary_block_length(b - a)
+
+    scale = np.sqrt(periods)
 
     def ir(x):
         sd = x.std(ddof=1)
@@ -154,8 +178,6 @@ def bootstrap_delta_ir(va_a: pd.Series, va_b: pd.Series,
 
     observed = ir(b) - ir(a)
     rng = np.random.default_rng(seed)
-    # All resamples at once; the same index path is applied to both series so
-    # their contemporaneous correlation is preserved.
     idx = stationary_bootstrap_indices(n, mean_block, rng, n_paths=n_boot)
     sample_a, sample_b = a[idx], b[idx]
 
@@ -166,15 +188,106 @@ def bootstrap_delta_ir(va_a: pd.Series, va_b: pd.Series,
 
     draws = ir_rows(sample_b) - ir_rows(sample_a)
     draws = draws[np.isfinite(draws)]
-    centred = draws - draws.mean()
-    p_value = float(np.mean(np.abs(centred) >= abs(observed)))
+    if len(draws) == 0:
+        return {"delta_ir": float(observed), "ci_low": float("nan"),
+                "ci_high": float("nan"), "p_value": float("nan"),
+                "se": float("nan"), "mean_block": float(mean_block), "n": n}
+
+    ci_low = float(np.percentile(draws, 2.5))
+    ci_high = float(np.percentile(draws, 97.5))
+    p_value = float(2.0 * min(np.mean(draws <= 0.0), np.mean(draws >= 0.0)))
+    p_value = min(1.0, p_value)
 
     return {
         "delta_ir": float(observed),
+        "ci_low": ci_low,
+        "ci_high": ci_high,
+        "p_value": p_value,
+        "se": float(np.std(draws, ddof=1)),
+        "mean_block": float(mean_block),
+        "n": n,
+    }
+
+
+def bootstrap_ir(va: pd.Series,
+                 n_boot: int = 10000,
+                 mean_block: float | None = None,
+                 seed: int = 0,
+                 periods: float = PERIODS_PER_YEAR) -> dict[str, float]:
+    """Stationary-bootstrap CI, SE, and two-sided p-value for a single cell's IR(VA)."""
+    arr = va.dropna().to_numpy(dtype=float)
+    n = len(arr)
+    if n < 10:
+        return {"ir": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"),
+                "p_value": float("nan"), "se": float("nan"), "mean_block": float("nan"), "n": n}
+    if mean_block is None:
+        mean_block = optimal_stationary_block_length(arr)
+    scale = np.sqrt(periods)
+    sd0 = arr.std(ddof=1)
+    obs = float(arr.mean() / sd0 * scale) if sd0 > 0 else float("nan")
+    rng = np.random.default_rng(seed)
+    idx = stationary_bootstrap_indices(n, mean_block, rng, n_paths=n_boot)
+    samp = arr[idx]
+    sds = samp.std(ddof=1, axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        draws = np.where(sds > 0, samp.mean(axis=1) / sds * scale, np.nan)
+    draws = draws[np.isfinite(draws)]
+    if len(draws) == 0:
+        return {"ir": obs, "ci_low": float("nan"), "ci_high": float("nan"),
+                "p_value": float("nan"), "se": float("nan"), "mean_block": float(mean_block), "n": n}
+    return {
+        "ir": obs,
         "ci_low": float(np.percentile(draws, 2.5)),
         "ci_high": float(np.percentile(draws, 97.5)),
-        "p_value": p_value,
+        "p_value": min(1.0, float(2.0 * min(np.mean(draws <= 0.0), np.mean(draws >= 0.0)))),
+        "se": float(np.std(draws, ddof=1)),
+        "mean_block": float(mean_block),
         "n": n,
+    }
+
+
+def deflated_sharpe_from_trials(va_series: pd.Series,
+                                trial_irs: np.ndarray | list[float],
+                                periods: float = PERIODS_PER_YEAR) -> dict[str, float]:
+    """Bailey and Lopez de Prado (2014) Deflated Sharpe Ratio applied to a cell's
+    value-added (VA) series using the empirical cross-trial variance of VA
+    information ratios from the specification registry."""
+    v = va_series.dropna().to_numpy(dtype=float)
+    n_obs = len(v)
+    trials = np.asarray(trial_irs, dtype=float)
+    trials = trials[np.isfinite(trials)]
+    n_trials = len(trials)
+    if n_obs < 10 or n_trials < 1 or v.std(ddof=1) <= 0:
+        return {"dsr": float("nan"), "sr_obs": float("nan"),
+                "sr0_threshold": float("nan"), "n_trials": n_trials,
+                "cross_trial_var_per_period": float("nan")}
+
+    sr = float(v.mean() / v.std(ddof=1))                  # per-period VA Sharpe
+    skew = float(stats.skew(v))
+    kurt = float(stats.kurtosis(v, fisher=False))         # Pearson kurtosis (normal = 3)
+    trials_pp = trials / np.sqrt(periods)
+    var_trials = float(np.var(trials_pp, ddof=1)) if n_trials > 1 else 0.0
+
+    euler = 0.5772156649
+    if n_trials > 1 and var_trials > 0:
+        z1 = stats.norm.ppf(1.0 - 1.0 / n_trials)
+        z2 = stats.norm.ppf(1.0 - 1.0 / (n_trials * np.e))
+        sr0 = float(np.sqrt(var_trials) * ((1.0 - euler) * z1 + euler * z2))
+    else:
+        sr0 = 0.0
+
+    denom_sq = 1.0 - skew * sr + ((kurt - 1.0) / 4.0) * (sr ** 2)
+    if denom_sq <= 0:
+        return {"dsr": float("nan"), "sr_obs": sr * np.sqrt(periods),
+                "sr0_threshold": sr0 * np.sqrt(periods), "n_trials": n_trials,
+                "cross_trial_var_per_period": var_trials}
+    z = (sr - sr0) * np.sqrt(n_obs - 1.0) / np.sqrt(denom_sq)
+    return {
+        "dsr": float(stats.norm.cdf(z)),
+        "sr_obs": float(sr * np.sqrt(periods)),
+        "sr0_threshold": float(sr0 * np.sqrt(periods)),
+        "n_trials": int(n_trials),
+        "cross_trial_var_per_period": var_trials,
     }
 
 

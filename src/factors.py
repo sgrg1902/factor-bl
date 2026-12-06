@@ -169,6 +169,80 @@ def basis_transfer(new: FactorBasis, old: FactorBasis) -> np.ndarray:
     return new.loadings @ np.linalg.pinv(old.loadings)
 
 
+def drop_market_factor(basis: FactorBasis) -> FactorBasis:
+    """Drop Factor 1 (aggregate market mode) and project rows 2..K orthogonal
+    to the ones vector so every remaining factor row is strictly dollar-neutral
+    with unit L1 gross exposure."""
+    if basis.k <= 1:
+        raise ValueError("Cannot drop market factor when k <= 1")
+    raw = basis.loadings[1:].copy()
+    raw = raw - raw.mean(axis=1, keepdims=True)
+    norms = np.abs(raw).sum(axis=1, keepdims=True)
+    norms = np.where(norms > 1e-12, norms, 1.0)
+    loadings = raw / norms
+    return FactorBasis(
+        date=basis.date,
+        loadings=loadings,
+        standardised=basis.standardised[1:].copy(),
+        sigma=basis.sigma.copy(),
+        eigenvalues=basis.eigenvalues[1:].copy(),
+        names=list(basis.names),
+    )
+
+
+class EconomicFactorEstimator:
+    """Builds rolling point-in-time mimicking portfolios over the asset universe
+    for published economic risk factors (e.g. FF5 spreads SMB, HML, RMW, CMA + Mom).
+
+    Each mimicking row ``p_k`` solves ridge-regularised tracking of factor ``k``
+    from trailing ``window`` days of asset excess returns, then projects
+    orthogonal to ``1`` (dollar-neutral) and normalises to unit L1 gross exposure.
+    """
+
+    def __init__(self, econ_factors: pd.DataFrame, window: int = 504, ridge: float = 1e-3):
+        self.econ_factors = econ_factors
+        self.window = window
+        self.ridge = ridge
+
+    def estimate(self, excess: pd.DataFrame, as_of: pd.Timestamp) -> FactorBasis:
+        common = excess.index.intersection(self.econ_factors.index)
+        common = common[common <= as_of][-self.window:]
+        if len(common) < max(120, self.window // 2):
+            raise ValueError(f"Insufficient overlap at {as_of}: {len(common)} days")
+
+        r = excess.loc[common].to_numpy(dtype=float)           # (T, N)
+        f = self.econ_factors.loc[common].to_numpy(dtype=float) # (T, K)
+        r_c = r - r.mean(axis=0, keepdims=True)
+        f_c = f - f.mean(axis=0, keepdims=True)
+
+        cov_r = (r_c.T @ r_c) / len(common)
+        cov_rf = (r_c.T @ f_c) / len(common)
+        reg = self.ridge * float(np.trace(cov_r) / r.shape[1]) * np.eye(r.shape[1])
+        # Solve (Cov_R + reg I) W = Cov_{R,F} -> W is (N, K), rows of P are W.T
+        w = np.linalg.solve(cov_r + reg, cov_rf).T              # (K, N)
+        # Dollar-neutralise and normalise to unit L1 gross exposure
+        w = w - w.mean(axis=1, keepdims=True)
+        norms = np.abs(w).sum(axis=1, keepdims=True)
+        norms = np.where(norms > 1e-12, norms, 1.0)
+        loadings = w / norms
+
+        sigma = r.std(axis=0, ddof=1)
+        sigma = np.where(sigma > 0, sigma, 1.0)
+        std_vecs = loadings * sigma[None, :]
+        std_norms = np.linalg.norm(std_vecs, axis=1, keepdims=True)
+        std_vecs = std_vecs / np.where(std_norms > 1e-12, std_norms, 1.0)
+        eigs = np.var(r @ loadings.T, axis=0)
+
+        return FactorBasis(
+            date=pd.Timestamp(as_of),
+            loadings=loadings,
+            standardised=std_vecs,
+            sigma=sigma,
+            eigenvalues=eigs,
+            names=list(excess.columns),
+        )
+
+
 def alignment_diagnostics(bases: list[FactorBasis]) -> pd.DataFrame:
     """Quarter-to-quarter absolute cosine between consecutive factor rows.
 

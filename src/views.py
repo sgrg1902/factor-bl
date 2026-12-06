@@ -99,9 +99,12 @@ class OmegaEstimator:
     """
 
     def __init__(self, k: int, tau: float, window: int = 52, minimum: int = 26,
-                 floor: float = 1e-10):
+                 floor: float = 1e-10, scale_by_tau: bool = True,
+                 omega_scale: float = 1.0):
         self.k, self.tau = k, tau
         self.window, self.minimum, self.floor = window, minimum, floor
+        self.scale_by_tau = scale_by_tau
+        self.omega_scale = omega_scale
         self.errors: deque[np.ndarray] = deque(maxlen=window)
         self.basis: FactorBasis | None = None
 
@@ -120,12 +123,19 @@ class OmegaEstimator:
         return len(self.errors) >= self.minimum
 
     def value(self, fallback: np.ndarray) -> np.ndarray:
-        """Current diagonal; ``fallback`` is used until enough errors exist."""
+        """Current diagonal; ``fallback`` is used until enough errors exist.
+
+        When ``scale_by_tau=True`` (M7 baseline), returns ``tau * MSE`` where
+        ``tau`` cancels against ``(tau Sigma)^-1`` in the BL posterior.  Setting
+        ``scale_by_tau=False`` returns ``omega_scale * MSE``, preserving the
+        Bayesian shrinkage of ``tau``.
+        """
+        mult = (self.tau if self.scale_by_tau else 1.0) * self.omega_scale
         if not self.ready():
-            return np.maximum(self.tau * np.asarray(fallback, dtype=float), self.floor)
+            return np.maximum(mult * np.asarray(fallback, dtype=float), self.floor)
         stacked = np.vstack(self.errors)
         mse = np.mean(stacked ** 2, axis=0)
-        return np.maximum(self.tau * mse, self.floor)
+        return np.maximum(mult * mse, self.floor)
 
 
 def prior_view_variance(p: np.ndarray, sigma: np.ndarray) -> np.ndarray:

@@ -1,0 +1,210 @@
+{
+  "forecaster": "ridge",
+  "train_days": 2268,
+  "horizon": 63,
+  "horizon_scores": {
+    "5": {
+      "best_ir_A": 0.6839576832316383,
+      "best_ir_B": 0.6014336926278115,
+      "mean_AB": 0.642695687929725
+    },
+    "21": {
+      "best_ir_A": 0.5872532719058192,
+      "best_ir_B": 0.3495538225305715,
+      "mean_AB": 0.4684035472181953
+    },
+    "63": {
+      "best_ir_A": 0.7981068166796064,
+      "best_ir_B": 1.2084187443174979,
+      "mean_AB": 1.003262780498552
+    }
+  },
+  "cells": {
+    "A": {
+      "best_spec_id": "5634953efd9045c2",
+      "best_ir_va": 0.7981068166796064,
+      "best_se": 0.3401343450068443,
+      "one_se_threshold": 0.45797247167276206,
+      "n_within_1se": 46,
+      "zero_trade_in_1se": 0,
+      "picked_spec_id": "1b1fe22deda1c803",
+      "scale_omega_by_tau": false,
+      "center_on_pi": false,
+      "drop_f1": true,
+      "slope_shrink": false,
+      "tc_hurdle_mult": 1.0,
+      "ir_va": 0.48353845202972673,
+      "va_bps_yr": 216.0839289814202,
+      "mean_turnover": 0.1557776700834753,
+      "trading_weeks": 34,
+      "eff_dof": 1.2218892409929656,
+      "concentration": {
+        "total_va_bps": 2106.8183075688466,
+        "top_1pct_va_bps": 752.6563239541051,
+        "top_5pct_va_bps": 1258.4548152931393,
+        "top_1pct_share": 0.35724785628174527,
+        "top_5pct_share": 0.5973247957700384,
+        "trading_periods": 34,
+        "total_periods": 39,
+        "mean_turnover": 0.1557776700834753,
+        "va_by_year_bps": {
+          "2000": 344.88,
+          "2001": -57.05,
+          "2002": 196.87,
+          "2003": -213.21,
+          "2004": 201.16,
+          "2005": 323.6,
+          "2006": -78.42,
+          "2007": 1065.35,
+          "2008": 885.03,
+          "2009": -561.38
+        }
+      }
+    },
+    "B": {
+      "best_spec_id": "52090e72788f6a4a",
+      "best_ir_va": 1.2084187443174979,
+      "best_se": 0.35205881149502727,
+      "one_se_threshold": 0.8563599328224706,
+      "n_within_1se": 10,
+      "zero_trade_in_1se": 0,
+      "picked_spec_id": "9f50db15af87227c",
+      "scale_omega_by_tau": false,
+      "center_on_pi": true,
+      "drop_f1": false,
+      "slope_shrink": true,
+      "tc_hurdle_mult": 0.0,
+      "ir_va": 0.891788381651768,
+      "va_bps_yr": 97.27761036501295,
+      "mean_turnover": 0.27674091206846363,
+      "trading_weeks": 39,
+      "eff_dof": 0.18016608242822274,
+      "concentration": {
+        "total_va_bps": 948.4567010588762,
+        "top_1pct_va_bps": 224.3449783353145,
+        "top_5pct_va_bps": 349.12671172839464,
+        "top_1pct_share": 0.23653686887851733,
+        "top_5pct_share": 0.36809978920347397,
+        "trading_periods": 39,
+        "total_periods": 39,
+        "mean_turnover": 0.27674091206846363,
+        "va_by_year_bps": {
+          "2000": 54.95,
+          "2001": 117.68,
+          "2002": -79.15,
+          "2003": 40.54,
+          "2004": 12.66,
+          "2005": 47.83,
+          "2006": 148.0,
+          "2007": 517.53,
+          "2008": 84.73,
+          "2009": 3.69
+        }
+      }
+    },
+    "C": {
+      "best_spec_id": "5f14f052cfa8d705",
+      "best_ir_va": 0.9861804917282402,
+      "best_se": 0.32613326236278145,
+      "one_se_threshold": 0.6600472293654587,
+      "n_within_1se": 17,
+      "zero_trade_in_1se": 0,
+      "picked_spec_id": "034dc46da516bd60",
+      "scale_omega_by_tau": false,
+      "center_on_pi": true,
+      "drop_f1": false,
+      "slope_shrink": false,
+      "tc_hurdle_mult": 0.25,
+      "ir_va": 0.661109373420551,
+      "va_bps_yr": 59.66677704960325,
+      "mean_turnover": 0.04497965967807781,
+      "trading_weeks": 37,
+      "eff_dof": 0.17981618873775188,
+      "concentration": {
+        "total_va_bps": 581.7510762336316,
+        "top_1pct_va_bps": 182.19541409585315,
+        "top_5pct_va_bps": 281.6082632606336,
+        "top_1pct_share": 0.3131844899633385,
+        "top_5pct_share": 0.48407003401492554,
+        "trading_periods": 37,
+        "total_periods": 39,
+        "mean_turnover": 0.04497965967807781,
+        "va_by_year_bps": {
+          "2000": 39.97,
+          "2001": -18.63,
+          "2002": -62.49,
+          "2003": 37.08,
+          "2004": 32.96,
+          "2005": 79.72,
+          "2006": 23.03,
+          "2007": 291.07,
+          "2008": 174.16,
+          "2009": -15.1
+        }
+      }
+    },
+    "D": {
+      "best_spec_id": "68a858dac3e23dca",
+      "best_ir_va": 1.2081805963499521,
+      "best_se": 0.36700023702334644,
+      "one_se_threshold": 0.8411803593266056,
+      "n_within_1se": 21,
+      "zero_trade_in_1se": 0,
+      "picked_spec_id": "06d54586ffd8a1e2",
+      "scale_omega_by_tau": false,
+      "center_on_pi": true,
+      "drop_f1": false,
+      "slope_shrink": true,
+      "tc_hurdle_mult": 0.5,
+      "ir_va": 0.8527826286566236,
+      "va_bps_yr": 423.36943803786403,
+      "mean_turnover": 0.29256259562425835,
+      "trading_weeks": 39,
+      "eff_dof": 1.1648135083692273,
+      "concentration": {
+        "total_va_bps": 4127.852020869173,
+        "top_1pct_va_bps": 1047.1070431176222,
+        "top_5pct_va_bps": 1633.8068023752667,
+        "top_1pct_share": 0.2536687453483713,
+        "top_5pct_share": 0.3958007201118724,
+        "trading_periods": 39,
+        "total_periods": 39,
+        "mean_turnover": 0.29256259562425835,
+        "va_by_year_bps": {
+          "2000": 442.65,
+          "2001": 913.52,
+          "2002": 5.9,
+          "2003": 56.88,
+          "2004": 72.45,
+          "2005": 103.85,
+          "2006": 530.77,
+          "2007": 1853.09,
+          "2008": 254.3,
+          "2009": -105.57
+        }
+      }
+    }
+  },
+  "matched_controls": {
+    "A_star": {
+      "spec_id": "5940c948a686600c",
+      "lever": "omega_scale",
+      "omega_scale": 0.35226946514731017,
+      "tc_hurdle_mult": 1.0,
+      "achieved_turnover": 0.2742779691581816,
+      "achieved_dof": 2.572101754051543,
+      "ir_va": 0.5975257751430686,
+      "va_bps_yr": 419.5620359364916
+    },
+    "A_dof": {
+      "spec_id": "a827ba704421b876",
+      "lever": "omega_scale",
+      "omega_scale": 11.039991779173976,
+      "tc_hurdle_mult": 1.0,
+      "achieved_turnover": 0.03510137366744873,
+      "achieved_dof": 0.17910507200673784,
+      "ir_va": 0.10347158796935839,
+      "va_bps_yr": 13.491821771339302
+    }
+  }
+}

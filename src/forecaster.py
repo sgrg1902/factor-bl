@@ -81,20 +81,23 @@ class RecurrentForecaster:
         if len(train) < 50 or len(valid) < 10:
             raise ValueError(f"Too few samples to train: {len(train)}/{len(valid)}")
 
+        dev = torch.device(cfg.device if (cfg.device == "cpu" or torch.cuda.is_available()) else "cpu")
         # Scale using the training split only -- never the validation tail.
         self.scaler = Standardiser().fit(train)
-        xt = torch.from_numpy(self.scaler.transform_x(train.x))
-        yt = torch.from_numpy(self.scaler.transform_y(train.y))
-        xv = torch.from_numpy(self.scaler.transform_x(valid.x))
-        yv = torch.from_numpy(self.scaler.transform_y(valid.y))
+        xt = torch.from_numpy(self.scaler.transform_x(train.x)).to(dev)
+        yt = torch.from_numpy(self.scaler.transform_y(train.y)).to(dev)
+        xv = torch.from_numpy(self.scaler.transform_x(valid.x)).to(dev)
+        yv = torch.from_numpy(self.scaler.transform_y(valid.y)).to(dev)
 
         loss_fn = nn.HuberLoss(delta=cfg.huber_delta)
         self.models, self.history = [], []
 
         for seed in cfg.seeds:
             torch.manual_seed(seed)
+            if dev.type == "cuda":
+                torch.cuda.manual_seed_all(seed)
             model = _RecurrentNet(data.x.shape[-1], data.y.shape[-1],
-                                  cfg.hidden, cfg.dropout, self.kind)
+                                  cfg.hidden, cfg.dropout, self.kind).to(dev)
             optimiser = torch.optim.Adam(model.parameters(), lr=cfg.learning_rate,
                                          weight_decay=cfg.weight_decay)
 
@@ -119,7 +122,7 @@ class RecurrentForecaster:
 
                 if val_loss < best_loss - 1e-6:
                     best_loss = val_loss
-                    best_state = {k: v.clone() for k, v in model.state_dict().items()}
+                    best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
                     bad_epochs = 0
                 else:
                     bad_epochs += 1
@@ -128,7 +131,7 @@ class RecurrentForecaster:
 
             if best_state is not None:
                 model.load_state_dict(best_state)
-            model.eval()
+            model.cpu().eval()
             self.models.append(model)
             self.history.append({"seed": seed, "val_loss": best_loss, "epochs": epoch + 1})
 
@@ -202,7 +205,7 @@ class ZeroForecaster:
         return np.zeros((len(x), self.n_outputs), dtype=np.float64)
 
 
-def build_forecaster(name: str, config: TrainConfig, n_outputs: int):
+def build_forecaster(name: str, config: TrainConfig, n_outputs: int, **kwargs):
     """Factory so the backtest can name a model in configuration alone."""
     if name in {"lstm", "gru"}:
         return RecurrentForecaster(name, config)
@@ -210,4 +213,16 @@ def build_forecaster(name: str, config: TrainConfig, n_outputs: int):
         return RidgeForecaster(config)
     if name == "zero":
         return ZeroForecaster(n_outputs)
+    from .modern_forecasters import (DecisionFocusedBLForecaster,
+                                     PatchITransformerForecaster,
+                                     Pre2000TSJEPAForecaster,
+                                     SystemOneDistForecaster)
+    if name == "patch_itransformer":
+        return PatchITransformerForecaster(config, **kwargs)
+    if name == "sys1_dist":
+        return SystemOneDistForecaster(config, **kwargs)
+    if name == "df_bl":
+        return DecisionFocusedBLForecaster(config, **kwargs)
+    if name == "ts_jepa":
+        return Pre2000TSJEPAForecaster(config, **kwargs)
     raise ValueError(f"Unknown forecaster {name!r}")

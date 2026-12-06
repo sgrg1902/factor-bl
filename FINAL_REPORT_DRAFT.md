@@ -291,14 +291,14 @@ The M6 draft hedged this result with "at this signal level", because the LSTM
 has negative out-of-sample R² on every target. The hedge turns out to be
 unnecessary, and the evidence against it is uncomfortable: **the ridge
 benchmark is the best forecaster in the study.** It achieves positive
-out-of-sample R² on all four targets (+0.54 to +0.91), a date-clustered
+out-of-sample R² on all four targets (+0.54% to +0.91%), a date-clustered
 Clark–West p (Clark and West, 2007) of 0.004, and attenuation slopes of 0.52 to 0.79 against the
 LSTM's 0.02 to 0.27.
 
 Re-running the full portfolio comparison under each forecaster gives ΔIR values
 of +0.080 (LSTM), +0.284 (GRU) and −0.033 (ridge). Every interval contains
 zero, and the sign flips (**Figure 7**). The null holds across a forecaster
-quality range spanning more than a full point of R², so it is a statement about
+quality range spanning 1.55 percentage points of out-of-sample R², so it is a statement about
 the view structure, not about the LSTM.
 
 <<FIGURE 7>>
@@ -437,7 +437,7 @@ indistinguishable from zero. This is a bounded null, not a demonstration of
 equivalence — the design cannot resolve an effect this small.
 
 **The null does not depend on weak forecasts.** It holds for three forecasters
-spanning more than a full point of out-of-sample R², including one with
+spanning 1.55 percentage points of out-of-sample R², including one with
 statistically detectable skill. This is stronger than our draft claimed, and it
 removes the obvious objection.
 

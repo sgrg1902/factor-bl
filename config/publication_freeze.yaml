@@ -1,0 +1,47 @@
+version: publication-v2
+design_sample:
+- '2000-01-03'
+- '2009-12-31'
+evaluation_sample:
+- '2010-01-04'
+- '2024-12-31'
+ts_jepa_pretrain_cutoff: '1999-12-31'
+ts_jepa_pretrain_days: 19612
+stage2_transmission:
+  scale_omega_by_tau: false
+  center_on_pi: true
+  drop_f1: true
+  tc_hurdle_grid:
+  - 0.0
+  - 0.25
+  - 0.5
+  - 1.0
+models:
+- ridge
+- patch_itransformer
+- df_bl
+- ts_jepa
+- sys1_dist
+horizons:
+- 5
+- 21
+- 63
+universes:
+- 30_ind
+- 49_ind
+- 25_size_bm
+factor_bases:
+- pca_mp
+- pca_drop_f1
+- ff5_mom_econ
+raw_inputs_sha256:
+  30_Industry_Portfolios_daily_CSV.zip: e9278f00793c8b6d59f2ef6fd813af97d02ec601bfe8a835b111c6b65c1b24c6
+  30_Industry_Portfolios_CSV.zip: 0d98de64bf37979080834b4d6809fee9b7882f64d823f3881d61593241633c11
+  49_Industry_Portfolios_daily_CSV.zip: b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520
+  49_Industry_Portfolios_CSV.zip: d1a3b0b9896e1e633ed2aa85e24ca144d7998f8ab2ff344e2379383ebeb7b836
+  F-F_Research_Data_Factors_daily_CSV.zip: 96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89
+  F-F_Research_Data_5_Factors_2x3_daily_CSV.zip: e58577223032aa45071a46686f7068900c371b516c9eb04e28e974c34264f84f
+  F-F_Momentum_Factor_daily_CSV.zip: e56d5bc845544e2993e77353b12c611cfce3149ef754f9b59fc67904ddadd369
+  25_Portfolios_5x5_Daily_CSV.zip: 820936bd308756c3f66afbb211c9a2a929fed5f8fcf6253fc8a1dfbe2f7c7276
+  FRED_DTB3.csv: 9a210107b9fb75fadb8432ee0117d3b7d8bf2892dea881b1abca51db19e81e1c
+config_sha256: bb068ed0dfe7798a5eb93ba815c0c3a64db77ad9efdd2816a564817a07fbc22b

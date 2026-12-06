@@ -1,0 +1,73 @@
+{
+  "v2_exploratory_family": {
+    "n_specs_evaluated": 52,
+    "n_periods": 753,
+    "block_size": 2,
+    "spa_pvalues": {
+      "lower": 0.132,
+      "consistent": 0.359,
+      "upper": 0.382
+    },
+    "stepm_n_superior_5pct": 0,
+    "stepm_superior_models": [],
+    "holm_n_sig_5pct": 1,
+    "raw_n_sig_5pct": 5
+  },
+  "v3_confirmatory_family": {
+    "confirmatory_family_holm": {
+      "H1_emp_p": 0.717391304347826,
+      "H1_holm_p": 1.0,
+      "H1C_emp_p": 0.7463768115942029,
+      "H1C_holm_p": 1.0,
+      "H1b_B_emp_p": 0.43478260869565216,
+      "H1b_B_holm_p": 1.0
+    },
+    "va_dsr": {
+      "backward_all_cells__cell_A": {
+        "dsr": 0.22462545960465835,
+        "sr_obs": 0.16594508442461123,
+        "sr0_threshold": 0.2891050747803582,
+        "n_trials": 98,
+        "cross_trial_var_per_period": 0.003281326179162124
+      },
+      "backward_all_cells__cell_B": {
+        "dsr": 0.2061421679457509,
+        "sr_obs": 0.157868072985396,
+        "sr0_threshold": 0.2891050747803582,
+        "n_trials": 98,
+        "cross_trial_var_per_period": 0.003281326179162124
+      },
+      "selection_grid_cellB__cell_A": {
+        "dsr": 7.905148111740012e-09,
+        "sr_obs": 0.16594508442461123,
+        "sr0_threshold": 1.0859903867784155,
+        "n_trials": 192,
+        "cross_trial_var_per_period": 0.038926641345269485
+      },
+      "selection_grid_cellB__cell_B": {
+        "dsr": 3.3498745726131504e-09,
+        "sr_obs": 0.157868072985396,
+        "sr0_threshold": 1.0859903867784155,
+        "n_trials": 192,
+        "cross_trial_var_per_period": 0.038926641345269485
+      },
+      "full_v3_registry_live__cell_A": {
+        "dsr": 4.21973950307599e-11,
+        "sr_obs": 0.16594508442461123,
+        "sr0_threshold": 1.2227180729472336,
+        "n_trials": 980,
+        "cross_trial_var_per_period": 0.03539923141524883
+      },
+      "full_v3_registry_live__cell_B": {
+        "dsr": 1.4411219292909713e-11,
+        "sr_obs": 0.157868072985396,
+        "sr0_threshold": 1.2227180729472336,
+        "n_trials": 980,
+        "cross_trial_var_per_period": 0.03539923141524883
+      }
+    }
+  },
+  "registry_total_rows": 982,
+  "registry_unique_specs": 894,
+  "approximation_note": "Romano-Wolf StepM and Hansen SPA operate on per-period linearised delta-IR contributions sqrt(periods)*(VA_B/SD_B - VA_A/SD_A), which treats full-sample standard deviations as fixed across resamples."
+}
