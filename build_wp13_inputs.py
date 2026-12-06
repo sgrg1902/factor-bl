@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 V3 = ROOT / "results" / "v3"
 OUT = ROOT / "report_pub"
+OUT.mkdir(parents=True, exist_ok=True)
 
 
 def load(name: str) -> dict:

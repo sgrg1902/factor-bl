@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent
 V3_DIR = ROOT / "results" / "v3"
 V2_TAB = ROOT / "results" / "v2_snapshot" / "tables"
 REP_DIR = ROOT / "report_pub"
+REP_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def _fmt(val: float, spec: str = "+.3f") -> str:
