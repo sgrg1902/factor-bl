@@ -1,0 +1,31 @@
+{
+  "prereg_commit": "f249d14",
+  "window": "BACKWARD",
+  "reproduction_check": {
+    "n_dates": 5,
+    "max_abs_diff": 0.0
+  },
+  "frozen_ridge_reference": {
+    "mean_ic": 0.004262719617713996,
+    "t_stat": 0.1851789020352626,
+    "n_dates": 139,
+    "p_one_sided": 0.4266802999034587
+  },
+  "PC1": {
+    "mean_ic": 0.04901076716045808,
+    "t_stat": 3.8482782372852316,
+    "n_dates": 419,
+    "p_one_sided": 6.876800491240065e-05,
+    "holm_p": 0.0001375360098248013,
+    "pass": true
+  },
+  "PC2": {
+    "mean_ic": -0.011740178898634676,
+    "t_stat": -0.4855679224455783,
+    "n_dates": 139,
+    "p_one_sided": 0.6859782117319204,
+    "holm_p": 0.6859782117319204,
+    "pass": false
+  },
+  "elapsed_s": 1451.1841788291931
+}
