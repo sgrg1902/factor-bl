@@ -151,3 +151,39 @@ CPU only (Ridge, lasso, cached forecasts). New forecasts are cached under
 `results/cache/wp13_*.pkl`; Stage 2 backtests are logged to
 `results/v3/spec_registry.csv` with family `wp13`. All WP13 outputs go to
 `results/v3/wp13_*.json`.
+
+## Addendum A (2026-12-06): PC-1 on the 2010-2024 window (RETEST)
+
+Written after the BACKWARD results of Experiments 1 and 2 were seen (commit
+7696821) and before any PC-1 forecast or backtest on 2010-01-04 to 2024-12-31
+was computed.
+
+Question: does the cross-sectional skill of PC-1 found on 1965-1999, and the
+view-structure result of Stage 2, carry over to a later window that PC-1 has
+never been run on?
+
+Design: identical PC-1 specification (LassoLarsIC(aic) per industry on the
+previous 21-day returns of all 30 industries, expanding non-overlapping 21-day
+blocks from 1955-01-03, 21-day embargo, refit at every 21-day forecast date)
+and identical Stage 2 settings (Cell A versus Cell C, matched centring,
+slope shrinkage, no hurdle, 10 bp, placebo step 3). Nothing is retuned.
+
+Tests:
+- Stage 1 (decision): mean per-date cross-sectional IC over RETEST, one-sided
+  t-test, PASS if mean IC > 0 and p < 0.05 (single test, no adjustment).
+- Stage 2 (descriptive, run regardless of Stage 1): IR(VA) of Cell A and Cell C
+  with placebo percentiles, Delta IR(C - A) with bootstrap bounds and placebo
+  percentile.
+
+Interpretation fixed in advance:
+- Stage 1 PASS: ranking skill from cross-industry lead-lag is not specific to
+  1965-1999; the paper reports both windows.
+- Stage 1 FAIL: the skill is era-dependent (consistent with post-publication
+  decay of industry lead-lag effects); the paper reports this as a limitation
+  and keeps the 1965-1999 positive control as evidence that the pipeline can
+  monetise ranking skill when it exists.
+- The view-structure claim is stated as "no detectable difference" only if
+  Delta IR(C - A) bootstrap bounds include zero in every window where Stage 2
+  is run.
+
+Kill criterion: no other windows, horizons, or forecasters are added.
