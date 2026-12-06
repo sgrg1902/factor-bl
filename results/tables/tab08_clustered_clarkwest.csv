@@ -1,5 +1,0 @@
-series,t_pooled_iid,p_pooled,t_clustered_nw,p_clustered,inflation,n_dates
-A: asset fc on industries,5.291,6.07e-08,1.619,0.0528,3.75,804
-D: factor fc on industries,6.461,5.19e-11,1.655,0.0489,4.3,804
-C: asset fc on factors,1.498,6.71e-02,1.706,0.044,1.01,804
-B: factor fc on factors,1.413,7.88e-02,1.523,0.0639,1.03,804
